@@ -61,7 +61,7 @@
       : b.img ? `<figure class="more__fig${b.small ? " is-small" : ""}${b.cut ? " is-cut" : ""}"><img src="${b.img}" alt="${b.cap}" loading="lazy"><figcaption class="mono">${b.cap}</figcaption></figure>`
       : `<div class="more__block">${b.h ? `<h4 data-scr>${b.h}</h4>` : ""}<p>${b.t}</p></div>`).join("");
     const rm = p.more ? `<button class="pill" id="sheetReadMore" aria-expanded="false">Read more +</button>` : "";
-    $("sheetReport").innerHTML = p.report ? `<a class="pill pill--solid" href="${p.report}" target="_blank" rel="noopener">${p.reportLabel || "Full report"} ↗</a>` : ""; $("sheetReport").insertAdjacentHTML("afterbegin", rm);
+    $("sheetReport").innerHTML = p.report ? `<a class="pill pill--solid" href="${p.report}" target="_blank" rel="noopener">${p.reportLabel || "Full report"} ↗︎</a>` : ""; $("sheetReport").insertAdjacentHTML("afterbegin", rm);
     $("sheetReadMore")?.addEventListener("click", e => { const open = more.hidden; more.hidden = !open; window.buzz?.(open ? [10, 25, 10] : 8); if (!open) { const inf = more.closest(".sheet__info"); if (inf.scrollHeight > inf.clientHeight + 2) inf.scrollTo({ top: 0, behavior: "smooth" }); else inf.scrollIntoView({ block: "nearest", behavior: "smooth" }); } e.currentTarget.textContent = open ? "Show less −" : "Read more +"; e.currentTarget.setAttribute("aria-expanded", open); if (open) { scramble(more); more.scrollIntoView({ block: "nearest", behavior: "smooth" }); } });;
     thumbs.innerHTML = p.media.length > 1 ? p.media.map((m, n) =>
       `<button aria-label="${m.cap}" data-k="${n}">${m.img ? `<img src="${m.thumbImg || m.img}" alt="">` : m.poster ? `<img src="assets/img/steel-door.jpg" alt="">` : `<img src="assets/img/logo-front.jpg" alt="">`}</button>`).join("") : "";
