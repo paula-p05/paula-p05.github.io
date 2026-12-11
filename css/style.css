@@ -314,7 +314,7 @@ body { background: var(--paper); }
 
 /* staggered display headings with small mono side notes */
 .stagger { display: flex; flex-direction: column; font-family: var(--serif); font-weight: 400; text-transform: lowercase; letter-spacing: -.01em; line-height: .86; font-size: clamp(64px, 10.5vw, 190px); color: var(--ink); }
-.stagger__line { display: inline-flex; align-items: center; gap: .22em; width: max-content; will-change: translate; transition: translate .2s linear; }
+.stagger__line { display: inline-flex; align-items: center; gap: .22em; width: max-content; will-change: transform; }
 .stagger__line.s2 { margin-left: 1.25em; }
 .stagger__line.s3 { margin-left: .45em; }
 .stagger .note { font-size: clamp(10px, .85vw, 13px); line-height: 1.45; letter-spacing: .1em; font-weight: 400; color: var(--ink); align-self: center; text-transform: lowercase; }

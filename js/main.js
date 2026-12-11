@@ -66,27 +66,41 @@
     b.addEventListener("pointerleave", () => b.style.translate = "");
   });
 
-  /* staggered headings drift sideways as you scroll */
+  /* staggered headings drift sideways as you scroll.
+     Layout is measured once (and on resize / font load), so a scroll frame only writes transforms. */
   const drifters = $$("[data-drift]");
   if (drifters.length && !reduce) {
-    const tick = () => {
-      drifters.forEach(l => {
-        const r = l.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return;
-        const p = Math.max(-.5, Math.min(.5, (r.top + r.height / 2) / innerHeight - .5));
-        // only ever slide right of the line's own spot, so nothing runs off the left edge; smaller on phones
-        const amp = Math.min(90, innerWidth * .06);
-        let tx = (.5 - p * +l.dataset.drift) * amp;
-        // never slide into the text beside the heading (e.g. "Hover to turn · click to open")
-        const head = l.closest(".section__head");
-        if (head) {
-          const cur = parseFloat(l.style.translate) || 0, right = r.right - cur;
-          for (const o of head.children) { if (o.contains(l)) continue; const b = o.getBoundingClientRect();
-            if (b.width && b.top < r.bottom && b.bottom > r.top && b.left > right - 40) tx = Math.min(tx, Math.max(0, b.left - right - 24)); }
-        }
-        l.style.translate = `${tx}px 0`;
+    const items = drifters.map(l => ({ l, d: +l.dataset.drift, top: 0, h: 0, max: Infinity }));
+    const pageTop = el => { let y = 0; for (let n = el; n; n = n.offsetParent) y += n.offsetTop; return y; };
+    let raf = 0;
+    const draw = () => {
+      raf = 0;
+      const y = scrollY, vh = innerHeight, amp = Math.min(90, innerWidth * .06);   // smaller on phones
+      items.forEach(it => {
+        const top = it.top - y; if (top + it.h < -200 || top > vh + 200) return;
+        const p = Math.max(-.5, Math.min(.5, (top + it.h / 2) / vh - .5));
+        // only ever slide right of the line's own spot, so nothing runs off the left edge
+        const tx = Math.min(it.max, (.5 - p * it.d) * amp);
+        it.l.style.transform = `translate3d(${tx.toFixed(1)}px,0,0)`;
       });
     };
-    addEventListener("scroll", tick, { passive: true }); tick();
+    const measure = () => {
+      items.forEach(it => it.l.style.transform = "");
+      items.forEach(it => {
+        const l = it.l, r = l.getBoundingClientRect();
+        it.top = pageTop(l); it.h = l.offsetHeight; it.max = Infinity;
+        // never slide into the text beside the heading (e.g. "Hover to turn · click to open")
+        const head = l.closest(".section__head");
+        if (head) for (const o of head.children) { if (o.contains(l)) continue; const b = o.getBoundingClientRect();
+          if (b.width && b.top < r.bottom && b.bottom > r.top && b.left > r.right - 40) it.max = Math.min(it.max, Math.max(0, b.left - r.right - 24)); }
+      });
+      draw();
+    };
+    addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(draw); }, { passive: true });
+    addEventListener("resize", measure);
+    document.fonts?.ready.then(measure);
+    addEventListener("load", measure);
+    measure();
   }
 
   /* nav: hide on scroll down, solid after hero */
