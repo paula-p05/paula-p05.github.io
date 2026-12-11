@@ -66,6 +66,9 @@
     b.addEventListener("pointerleave", () => b.style.translate = "");
   });
 
+  /* onScreen(el): true while el is on (or near) the screen. Per-frame loops skip their work otherwise. */
+  const onScreen = el => { const s = { on: true }; if (el && 'IntersectionObserver' in window) new IntersectionObserver(([e]) => { s.on = e.isIntersecting; }, { rootMargin: "200px 0px" }).observe(el); return () => s.on; };
+
   /* staggered headings drift sideways as you scroll.
      Layout is measured once (and on resize / font load), so a scroll frame only writes transforms. */
   const drifters = $$("[data-drift]");
@@ -191,16 +194,18 @@
     const cards = deck.children, setW = () => cards[N].offsetLeft - cards[0].offsetLeft;
     const step = () => cards[1].offsetLeft - cards[0].offsetLeft;
     let x = 0, target = 0, idleAt = 0, hovering = false, dragging = null, moved = 0;
-    const wrapX = () => { const w = setW(); if (!w) return; if (x > -w * .5) { x -= w; target -= w; } else if (x < -w * 1.5) { x += w; target += w; } };
-    const centre = () => { x = target = -setW(); deck.style.setProperty("--tx", x + "px"); };
+    let setWc = 0; const wrapX = () => { const w = setWc || (setWc = setW()); if (!w) return; if (x > -w * .5) { x -= w; target -= w; } else if (x < -w * 1.5) { x += w; target += w; } };
+    const centre = () => { setWc = setW(); x = target = -setWc; deck.style.setProperty("--tx", x + "px"); };
     requestAnimationFrame(centre); addEventListener("load", centre); addEventListener("resize", centre);
     const touchNow = () => { idleAt = performance.now() + 3500; };
+    const deckSeen = onScreen(deck); let lastTx = "";
     (function run(now) {
+      requestAnimationFrame(run);
+      if (!deckSeen() && !dragging) return;   // off screen: nothing to move
       const sheetOpen = document.getElementById("sheetWrap")?.classList.contains("open");
       if (!dragging && !hovering && !sheetOpen && now > idleAt && !reduce) target -= .35; // gentle drift
       x += (target - x) * (dragging ? .5 : .12);
-      wrapX(); deck.style.setProperty("--tx", x.toFixed(2) + "px");
-      requestAnimationFrame(run);
+      wrapX(); const nx = x.toFixed(2) + "px"; if (nx !== lastTx) { lastTx = nx; deck.style.setProperty("--tx", nx); }
     })(0);
     deck.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") hovering = true; });
     deck.addEventListener("pointerleave", () => { hovering = false; });
@@ -219,7 +224,7 @@
       });
       if (!deck.querySelector(".card.is-hover")) { deck.classList.remove("has-hover"); hovering = false; }
     };
-    (function watch() { syncHover(); requestAnimationFrame(watch); })();
+    (function watch() { if (px >= 0) syncHover(); requestAnimationFrame(watch); })();
     const clearAll = () => { px = py = -1; syncHover(); };
     addEventListener("blur", clearAll); document.documentElement.addEventListener("mouseleave", clearAll);
     const isRail = () => innerWidth <= 800; // desktop shows a 4 + 3 grid instead
@@ -277,12 +282,17 @@
   /* marquee — speeds up and skews with scroll velocity */
   const track = $(".marquee__track"), mq = $(".marquee");
   if (track) {
-    let x = 0, vel = 0, prev = scrollY;
+    let x = 0, vel = 0, prev = scrollY, w = 0, sk = "";
+    const measureW = () => { w = track.scrollWidth / 2; };
+    measureW(); addEventListener("resize", measureW); addEventListener("load", measureW); document.fonts?.ready.then(measureW);
+    const seen = onScreen(mq);
     (function run() {
-      const d = scrollY - prev; prev = scrollY; vel += (d - vel) * .1;
-      x -= 1 + Math.abs(vel) * .6; const w = track.scrollWidth / 2; if (-x > w) x += w;
-      track.style.transform = `translateX(${x}px)`; mq.style.setProperty("--skew", `${Math.max(-4, Math.min(4, vel * .15))}deg`);
       requestAnimationFrame(run);
+      const d = scrollY - prev; prev = scrollY; vel += (d - vel) * .1;
+      if (!seen()) return;
+      x -= 1 + Math.abs(vel) * .6; if (w && -x > w) x += w;
+      track.style.transform = `translate3d(${x.toFixed(1)}px,0,0)`;
+      const s = Math.max(-4, Math.min(4, vel * .15)).toFixed(2); if (s !== sk) { sk = s; mq.style.setProperty("--skew", `${s}deg`); }
     })();
   }
 

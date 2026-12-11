@@ -12,8 +12,9 @@
     gtx = (x + .5) * 100; gty = (y + .5) * 100;
   });
   el.addEventListener("pointerleave", () => { tx = ty = 0; if (fine) set(false); });
-  (function loop() { rx += (ty - rx) * .05; ry += (tx - ry) * .05; card.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
-    gx += (gtx - gx) * .04; gy += (gty - gy) * .04; glare.style.setProperty("--gx", `${gx}%`); glare.style.setProperty("--gy", `${gy}%`); /* the shine drifts slowly after the pointer */ requestAnimationFrame(loop); })();
+  let seen = true; if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => { seen = e.isIntersecting; }, { rootMargin: "200px 0px" }).observe(el);
+  (function loop() { requestAnimationFrame(loop); if (!seen) return; rx += (ty - rx) * .05; ry += (tx - ry) * .05; card.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
+    gx += (gtx - gx) * .04; gy += (gty - gy) * .04; glare.style.setProperty("--gx", `${gx}%`); glare.style.setProperty("--gy", `${gy}%`); /* the shine drifts slowly after the pointer */ })();
   const set = open => {
     if (open === el.classList.contains("open")) return;
     el.classList.toggle("open", open); el.setAttribute("aria-expanded", open);

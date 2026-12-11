@@ -47,9 +47,12 @@
   // fail-safe: if the GPU drops the context, hide the canvas so the plain paper colour shows
   cv.addEventListener("webglcontextlost", e => { e.preventDefault(); cv.classList.add("off"); });
   let shown = false;
+  // phones: hold the background still while the page is scrolling, so the GPU is free for a smooth scroll
+  const touch = matchMedia("(pointer: coarse)").matches; let scrollingUntil = 0;
+  if (touch) addEventListener("scroll", () => { scrollingUntil = performance.now() + 180; }, { passive: true });
   (function frame(now) {
     requestAnimationFrame(frame);
-    if (document.hidden || (last && document.documentElement.classList.contains("intro-on")) || now - last < 30 || document.getElementById("sheetWrap")?.classList.contains("open")) return; last = now; // ~30fps is plenty for a background
+    if (document.hidden || (last && document.documentElement.classList.contains("intro-on")) || now - last < 30 || (shown && now < scrollingUntil) || document.getElementById("sheetWrap")?.classList.contains("open")) return; last = now; // ~30fps is plenty for a background
     mx += (tx - mx) * .08; my += (ty - my) * .08; kick *= .96;
     gl.uniform2f(uR, cv.width, cv.height);
     gl.uniform1f(uT, reduce ? 0 : now / 1000);
