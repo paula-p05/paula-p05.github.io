@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Paula Putnina — Strategic marketing & creative direction</title>
+  <meta name="description" content="Portfolio of Paula Putnina: strategic marketing and creative works, 2024–2026.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Raleway:wght@500;700&family=Space+Mono&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="importmap">
+    { "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    } }
+  </script>
+</head>
+<body class="load">
+  <canvas class="bgfx" aria-hidden="true"></canvas>
+  <div class="cursor" aria-hidden="true"><span>View</span></div>
+  <div class="trail" aria-hidden="true"></div>
+  <div class="wipe in" aria-hidden="true"></div>
+
+  <header class="nav">
+    <a class="nav__mark" href="index.html">PAULA PUTNINA</a>
+    <span class="nav__role mono">Strategic marketing &amp; creative direction</span>
+    <nav class="nav__links">
+      <a href="#work" data-tip="Selected work">Work</a>
+      <a href="#about" data-tip="Who I am">About</a>
+      <a href="#contact" data-tip="Say hello">Contact</a>
+      <a class="pill" href="https://www.linkedin.com/in/paula-putnina-405140343" target="_blank" rel="noopener" data-tip="Opens LinkedIn">LinkedIn ↗</a>
+      <a class="pill" href="assets/docs/Paula_Putnina_CV.pdf" target="_blank" rel="noopener" data-tip="PDF">CV ↓</a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- HERO -->
+    <section class="hero" id="top">
+      <div class="hero__bg"></div>
+      <div class="hero__glow"></div>
+      <div class="hero__stage">
+        <img class="hero__logo" src="assets/img/logo-turntable-600.gif" srcset="assets/img/logo-turntable-360.gif 360w, assets/img/logo-turntable-600.gif 600w" sizes="(max-width: 800px) 62vw, 48vh" alt="My personal logo — a chrome bird sculpted in 3D, rotating">
+        <div class="hero__shadow"></div>
+      </div>
+      <h1 class="hero__name" data-split>PAULA PUTNINA</h1>
+      <div class="hero__meta mono">
+        <span>Portfolio — Strategic marketing<br>&amp; creative works 2024—2026</span>
+        <span><span class="scroll-dot"></span>Scroll</span>
+        <span>London, UK<br>From Riga, LV</span>
+      </div>
+    </section>
+
+    <!-- MY WORK -->
+    <section class="section work" id="work">
+      <div class="work__swirl"></div>
+      <canvas class="work__sparkles"></canvas>
+      <div class="section__head">
+        <h2 class="stagger reveal" aria-label="My work">
+          <span class="stagger__line" data-drift="-1">my</span>
+          <span class="stagger__line s2" data-drift="1"><small class="note mono">pt. 01<br>(07) selected<br>works</small>work</span>
+        </h2>
+        <span class="mono reveal" style="--d:.15s">Hover to turn · click to open</span>
+        <span class="rail-nav reveal" style="--d:.2s"><button class="round" type="button" data-rail="-1" aria-label="Scroll cards left">←</button><button class="round" type="button" data-rail="1" aria-label="Scroll cards right">→</button></span>
+      </div>
+      <div class="cards" id="cards"></div>
+      <div class="work__hint mono muted"><span>Selected works 2024—2026</span><span>Strategy · Creative direction · Identity · Fine art</span></div>
+    </section>
+
+    <!-- ABOUT -->
+    <section class="section about" id="about">
+      <div class="section__bg"></div><div class="section__glow"></div>
+      <h2 class="stagger stagger--about reveal" aria-label="About me">
+        <span class="stagger__line s2" data-drift="1"><small class="note mono">pt. 02</small>about</span>
+        <span class="stagger__line s3" data-drift="-1">me<small class="note mono">from riga,<br>based in london</small></span>
+      </h2>
+      <div class="about__grid">
+        <div class="pcard reveal" tabindex="0" role="button" aria-expanded="false" aria-label="Paula Putnina card — tap for details">
+          <div class="pcard__float"><div class="pcard__card">
+            <span class="pcard__art"></span>
+            <span class="pcard__win"><img src="assets/img/portrait-cut.png" alt="Portrait of Paula Putnina"></span>
+            <b class="pcard__num mono">01</b><b class="pcard__num pcard__num--b mono">01</b>
+            <span class="pcard__side mono">Paula Putnina</span><span class="pcard__side pcard__side--b mono">Paula Putnina</span>
+            <span class="pcard__glare"></span>
+          </div></div>
+          <div class="pcard__tip" role="tooltip">
+            <b class="pcard__name">Paula Putnina</b>
+            <p class="pcard__desc">Turns <em>consumer insight</em> into <em>campaigns</em> and <em>brands</em> people actually remember<small>(from Riga, based in London)</small></p>
+            <span class="pcard__tag">Strategist ✦ Creative</span>
+          </div>
+        </div>
+        <div>
+          <p class="about__statement reveal" style="--d:.1s">A creative from Riga, based in London. I combine a <span class="serif">marketing approach</span> with an eye for <span class="serif">visual and creative direction</span>. I’m drawn to how brands build identities no one else could own, and how they communicate them across platforms.</p>
+          <div class="facts">
+            <div class="reveal" style="--d:.1s"><span class="mono">Study</span>BA Media &amp; Communications<br>City St George’s, University of London</div>
+            <div class="reveal" style="--d:.2s"><span class="mono">Focus</span>Brand strategy · IMC · OOH<br>Visual &amp; creative direction</div>
+            <div class="reveal" style="--d:.3s"><span class="mono">Based</span>London, United Kingdom</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MARQUEE -->
+    <div class="marquee" aria-hidden="true"><div class="marquee__track">
+      <span>Brand strategy <i>✦</i> Creative direction <i>✦</i> Visual identity <i>✦</i> Consumer research <i>✦</i> Campaigns <i>✦</i> PR <i>✦</i></span>
+      <span>Brand strategy <i>✦</i> Creative direction <i>✦</i> Visual identity <i>✦</i> Consumer research <i>✦</i> Campaigns <i>✦</i> PR <i>✦</i></span>
+    </div></div>
+
+    <!-- CONTACT -->
+    <section class="section contact" id="contact">
+      <div class="section__bg"></div><div class="section__glow"></div>
+      <div>
+        <p class="contact__ask serif reveal">Keen on collaborating?</p>
+        <div class="contact__mid">
+        <a class="contact__big stagger" href="mailto:putninap@gmail.com" data-warp data-cursor="Email" aria-label="Get in touch">
+          <span class="stagger__line" data-drift="-1"><small class="note mono">pt. 03<br>say hello</small><span data-split>get in</span></span>
+          <span class="stagger__line s2" data-drift="1"><span data-split>touch.</span><small class="note mono">putninap@gmail.com</small></span>
+        </a>
+          <img class="contact__logo" src="assets/img/logo-turntable-600.gif" alt="" aria-hidden="true" loading="lazy">
+        </div>
+        <div class="contact__row">
+          <button class="pill pill--solid pill--lg" data-copy="putninap@gmail.com" data-tip="Click to copy">putninap@gmail.com</button>
+          <a class="pill pill--lg" href="https://www.linkedin.com/in/paula-putnina-405140343" target="_blank" rel="noopener" data-tip="Opens LinkedIn">LinkedIn →</a>
+          <a class="pill pill--lg" href="assets/docs/Paula_Putnina_CV.pdf" target="_blank" rel="noopener" data-tip="PDF">Download CV ↓</a>
+        </div>
+      </div>
+      <footer class="footer mono">
+        <span>© 2026 Paula Putnina</span>
+        <a href="#top">Back to top ↑</a>
+      </footer>
+    </section>
+  </main>
+  <div class="toast mono">Email copied ✦</div>
+
+  <!-- PROJECT SHEET: a card opens big over the page -->
+  <div class="sheet-wrap" id="sheetWrap" aria-hidden="true">
+    <div class="sheet-backdrop" data-close></div>
+    <div class="sheet-persp">
+      <article class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+        <div class="sheet__media">
+          <div class="sheet__stage" id="sheetStage"></div>
+          <div class="sheet__thumbs" id="sheetThumbs"></div>
+        </div>
+        <div class="sheet__info">
+          <span class="mono muted" id="sheetCount"></span>
+          <h2 class="sheet__title" id="sheetTitle"></h2>
+          <p class="sheet__line serif" id="sheetLine"></p>
+          <p class="sheet__summary" id="sheetSummary"></p>
+          <div class="sheet__more" id="sheetMore" hidden></div>
+          <div class="sheet__foot"><span class="mono" id="sheetTag"></span><span id="sheetReport"></span></div>
+        </div>
+      </article>
+    </div>
+    <button class="sheet__x round" type="button" data-close aria-label="Close project">✕</button>
+    <button class="sheet__back pill pill--lg" data-close>← Back</button>
+    <div class="sheet__nav"><button class="round" id="sheetPrev" aria-label="Previous project">←</button><span class="mono count" id="sheetNum"></span><button class="round" id="sheetNext" aria-label="Next project">→</button></div>
+  </div>
+
+  <script src="js/projects.js"></script>
+  <script src="js/intro.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/namedots.js"></script>
+  <script src="js/sheet.js"></script>
+  <script src="js/pixels.js" defer></script>
+  <script src="js/pcard.js" defer></script>
+  <script type="module" src="js/hero3d.js"></script>
+  <script src="js/bg.js"></script>
+</body>
+</html>
