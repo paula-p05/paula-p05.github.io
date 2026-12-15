@@ -799,3 +799,5 @@ html.intro-logo.intro-logo-in .hero__stage.is-3d .hero__logo--3d { filter: blur(
 /* phones: the media caption wraps instead of running under the close button */
 @media (max-width: 800px) { .sheet__cap { right: 72px; width: max-content; max-width: calc(100% - 86px); line-height: 1.5; } }
 .pill .arr { margin-left: -4px; }  /* the pill already spaces its contents */
+/* phones: start the 3D logo below the two-line caption so its top is never covered */
+@media (max-width: 800px) { .logo3d { top: 62px; } }
