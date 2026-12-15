@@ -139,7 +139,7 @@
       a.className = "card"; a.href = `#${p.id}`; a.dataset.index = i; a.style.setProperty("--i", i);
       if (k < N || k >= 2 * N) { a.dataset.clone = "1"; a.setAttribute("aria-hidden", "true"); a.tabIndex = -1; }
       a.style.setProperty("--deal", `${(i - 2) * 4}deg`); a.dataset.cursor = "Open";
-      if (!fine) a.classList.add("is-flipped");   // phones and tablets: every card shows its project side; a tap opens it
+      // phones and tablets: every card shows its logo side; a tap opens the project
       a.innerHTML = `
         <div class="card__inner">
           <div class="card__face card__back">
