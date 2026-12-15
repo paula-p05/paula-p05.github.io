@@ -139,7 +139,7 @@
       gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,3,-1,-1,3]), gl.STATIC_DRAW);
       const loc = gl.getAttribLocation(pr, "p"); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
       const uR = gl.getUniformLocation(pr, "r"), uT = gl.getUniformLocation(pr, "t"), uK = gl.getUniformLocation(pr, "k");
-      const sc = innerWidth < 800 ? .32 : .5;                       // the swirl is soft, so a lower resolution looks the same and runs lighter
+      const sc = innerWidth < 800 ? .25 : .5;                       // the swirl is soft, so a lower resolution looks the same and runs lighter
       const size = () => { cv.width = innerWidth * sc; cv.height = innerHeight * sc; gl.viewport(0, 0, cv.width, cv.height); };
       size(); addEventListener("resize", size);
       (function frame(now) {
@@ -209,7 +209,7 @@
       // the intro is silent (no sound at all)
       buzz([22, 35, 14, 35, 30]);
       el.classList.add("go"); kTarget = 1;
-      const phone = innerWidth < 800, N = phone ? 26 : 38;       // fewer cards on phones, same rhythm
+      const phone = innerWidth < 800, N = phone ? 18 : 38;       // fewer cards on phones, same rhythm
       const times = Array.from({ length: N }, (_, n) => 150 + n * (2200 / N) + Math.random() * 60);
       times.forEach((ms, i) => setTimeout(() => launch(i), ms));
       setTimeout(() => { el.classList.add("flash"); buzz([60, 40, 110, 50, 35]); showLogo(); }, 2700);

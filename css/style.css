@@ -827,3 +827,17 @@ html.intro-logo.intro-logo-in .hero__stage.is-3d .hero__logo--3d { filter: blur(
 /* iPhone Safari will not finger-scroll a row whose container has 3D perspective: give each card its own instead */
 .cards.cards--native { perspective: none; }
 .cards.cards--native .card { transform-style: flat; perspective: 1600px; }
+/* phones: headings glide in when they come into view (main.js adds .drift-touch / .drift-in) */
+.drift-touch .stagger__line { transform: translate3d(var(--from, 0px), 0, 0); opacity: 0; transition: transform 1.2s cubic-bezier(.16, .84, .24, 1), opacity .9s ease; }
+.drift-touch .stagger__line.s2 { transition-delay: .12s; }
+.drift-touch .stagger__line.s3 { transition-delay: .22s; }
+.drift-touch.drift-in .stagger__line { transform: none; opacity: 1; }
+.drift-touch [data-split] .ch { display: inline-block; opacity: 0; transform: translateY(45%); transition: transform .8s cubic-bezier(.16, .84, .24, 1), opacity .6s ease; transition-delay: calc(var(--i, 0) * 40ms + .25s); }
+.drift-touch.drift-in [data-split] .ch { opacity: 1; transform: none; }
+/* phones: the intro without soft shadows, colour filters or blur fades (the costly parts on a phone GPU) */
+@media (hover: none), (pointer: coarse) {
+  .intro__fly { box-shadow: inset 0 0 0 1px rgba(0,0,0,.12); }
+  .intro__fly .intro__art { filter: none; }
+  .intro__name span, .intro__hand .ch, .intro__logo, .intro__logo.on { filter: none !important; }
+  html.intro-logo .hero__stage.is-3d .hero__logo--3d { filter: none !important; }
+}

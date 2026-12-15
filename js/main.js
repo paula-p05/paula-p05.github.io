@@ -72,7 +72,8 @@
   /* staggered headings drift sideways as you scroll.
      Layout is measured once (and on resize / font load), so a scroll frame only writes transforms. */
   const drifters = $$("[data-drift]");
-  if (drifters.length && !reduce && !matchMedia("(pointer: coarse)").matches) {
+  const coarseDrift = matchMedia("(pointer: coarse)").matches;
+  if (drifters.length && !reduce && !coarseDrift) {
     const items = drifters.map(l => ({ l, d: +l.dataset.drift, top: 0, h: 0, max: Infinity }));
     const pageTop = el => { let y = 0; for (let n = el; n; n = n.offsetParent) y += n.offsetTop; return y; };
     let raf = 0;
@@ -104,6 +105,14 @@
     document.fonts?.ready.then(measure);
     addEventListener("load", measure);
     measure();
+  } else if (drifters.length && !reduce) {
+    /* phones: a scroll-linked drift trails behind the finger, so each heading glides into place by itself
+       when it comes into view (a CSS transition the browser runs on its own) and resets once it leaves */
+    const amp = Math.round(Math.min(70, innerWidth * .16));
+    drifters.forEach(l => l.style.setProperty("--from", `${+l.dataset.drift > 0 ? amp : -amp}px`));
+    const heads = [...new Set(drifters.map(l => l.parentElement))];
+    const dio = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle("drift-in", e.isIntersecting)), { threshold: .3 });
+    heads.forEach(h => { h.classList.add("drift-touch"); dio.observe(h); });
   }
 
   /* nav: hide on scroll down, solid after hero */
