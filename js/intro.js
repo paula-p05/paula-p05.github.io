@@ -103,7 +103,7 @@
       <canvas class="intro__fx" aria-hidden="true"></canvas>
       <div class="intro__cards" aria-hidden="true"></div>
       <button class="intro__deck" type="button" aria-label="Enter the portfolio">
-        <span class="intro__card"><span class="intro__art"></span><img src="assets/img/logo-cut.png" alt=""><b class="mono">PP</b><em class="mono">Portfolio ✦</em></span>
+        <span class="intro__card"><span class="intro__art"></span><img src="assets/img/logo-cut.png" alt=""><em class="mono">Portfolio ✦</em></span>
       </button>
       <p class="intro__hint mono">Tap the card to enter</p>
       <div class="intro__flash" aria-hidden="true"></div>

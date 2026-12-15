@@ -134,7 +134,7 @@ function crack() {
 
 function reset() {
   state = "clay"; taps = 0; if (chrome) { chrome.visible = false; chrome.scale.setScalar(.985); }
-  chunks.forEach(m => { m.position.set(0, 0, 0); m.quaternion.identity(); m.visible = true; m.material.opacity = 1; m.material.depthWrite = true; m.userData.peel = -1; });
+  chunks.forEach(m => { m.position.set(0, 0, 0); m.quaternion.identity(); m.scale.setScalar(1.014); m.visible = true; m.material.opacity = 1; m.material.depthWrite = true; m.userData.peel = -1; });
   group.position.set(0, 0, 0); label();
 }
 
@@ -147,16 +147,17 @@ function tick(t) {
     group.position.set(Math.sin(e * 46) * a, Math.sin(e * 37 + 1) * a * .5, 0); group.rotation.z = Math.sin(e * 40) * a * .9;
     if (e > .12) { group.rotation.z = 0; state = "burst"; tCrack = t; group.position.set(0, 0, 0); chrome.scale.setScalar(.96); chunks.forEach(m => { m.userData.from = m.position.clone(); m.material.depthWrite = false; }); flash?.classList.remove("go"); void flash?.offsetWidth; flash?.classList.add("go"); }
   } else if (state === "burst") {
-    const k = Math.min(1, e / 1.1);
+    // the pieces never stop: they fly out, keep tumbling and fall away under gravity while they fade
+    const D = .85, k = Math.min(1, e / D), fade = Math.max(0, Math.min(1, (e - .3) / (D - .3)));
     chunks.forEach(m => {
       const u = m.userData;
       if (u.peel >= 0) return;                                  // already peeled off
-      const ease = 1 - Math.pow(1 - k, 2.2);                    // pieces fly out fast, then drift and fade softly
-      m.position.copy(u.dir).multiplyScalar(u.speed * ease * 1.6).add(u.from); m.position.y -= 1.1 * e * e;
-      m.quaternion.setFromAxisAngle(u.axis, u.spin * ease * 1.2); m.material.opacity = 1 - k * k; m.visible = k < .97; // gone pieces stop drawing
+      m.position.copy(u.dir).multiplyScalar(u.speed * (1.7 * e - .45 * e * e)).add(u.from); m.position.y -= 1.9 * e * e;
+      m.quaternion.setFromAxisAngle(u.axis, u.spin * e * 1.5); m.scale.setScalar(1.014 * (1 - .15 * k));
+      m.material.opacity = 1 - fade * fade * (3 - 2 * fade); m.visible = fade < .98; // gone pieces stop drawing
     });
     chrome.scale.setScalar(.96 + .04 * (1 - Math.pow(1 - k, 3)));
-    if (k >= 1) { state = "chrome"; chunks.forEach(m => m.visible = false); }
+    if (k >= 1) { state = "chrome"; chrome.scale.setScalar(1); chunks.forEach(m => m.visible = false); }
   } else if (state === "clay") {
     // each knock jolts the logo; the shell's seams open a little more with every knock
     const j = (t - tTap) / 1000, jolt = j < .35 ? Math.sin(j * 60) * .025 * (1 - j / .35) : 0;
