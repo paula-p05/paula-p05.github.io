@@ -20,8 +20,8 @@ const geometry = fetch("assets/3d/logo.bin").then(r => r.arrayBuffer()).then(buf
 });
 
 function mount(cv, watch, onReady) {
-  const renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: !phone, alpha: true, powerPreference: "high-performance" });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, phone ? 1.5 : 2)); // phones: fewer pixels, same look
+  const renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: !phone, alpha: true, powerPreference: phone ? "default" : "high-performance" });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, phone ? 1.15 : 2)); // phones: fewer pixels, same look
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(30, 1, .1, 100); camera.position.set(0, .05, 4.6);
