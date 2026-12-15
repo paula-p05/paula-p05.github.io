@@ -36,7 +36,8 @@
   const loc = gl.getAttribLocation(pr, "p"); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
   const U = n => gl.getUniformLocation(pr, n), uR = U("r"), uT = U("t"), uM = U("m"), uS = U("s"), uK = U("k");
 
-  const scale = innerWidth < 800 ? .5 : .75; // render below full resolution: soft and cheap (lower still on phones)
+  const touch = matchMedia("(pointer: coarse)").matches;
+  const scale = touch ? .34 : innerWidth < 800 ? .5 : .75; // render below full resolution: soft and cheap (phones lowest, so it can keep moving while scrolling)
   // size from the canvas itself (CSS: the largest viewport height), so a phone toolbar sliding in or out never resizes or clears it
   const size = () => { const w = Math.ceil((cv.clientWidth || innerWidth) * scale), h = Math.ceil((cv.clientHeight || innerHeight) * scale);
     if (w === cv.width && h === cv.height) return false; cv.width = w; cv.height = h; gl.viewport(0, 0, w, h); return true; };
@@ -49,14 +50,11 @@
   // fail-safe: if the GPU drops the context, hide the canvas so the plain paper colour shows
   cv.addEventListener("webglcontextlost", e => { e.preventDefault(); cv.classList.add("off"); });
   let shown = false;
-  // phones: hold the background still while the page is scrolling, so the GPU is free for a smooth scroll
-  const touch = matchMedia("(pointer: coarse)").matches; let scrollingUntil = 0;
-  if (touch) addEventListener("scroll", () => { scrollingUntil = performance.now() + 220; }, { passive: true });
   // the flow keeps its own clock, which stands still while paused, so it carries on from where it stopped instead of jumping
   let clock = performance.now() / 1000, prevNow = 0;
   (function frame(now) {
     requestAnimationFrame(frame);
-    if (document.hidden || (last && document.documentElement.classList.contains("intro-on")) || (shown && last && now < scrollingUntil) || document.getElementById("sheetWrap")?.classList.contains("open")) { prevNow = 0; return; }   // paused
+    if (document.hidden || (last && document.documentElement.classList.contains("intro-on")) || document.getElementById("sheetWrap")?.classList.contains("open")) { prevNow = 0; return; }   // paused
     if (now - last < 30) return; last = now; // ~30fps is plenty for a background
     clock += prevNow ? Math.min(.05, (now - prevNow) / 1000) : 0; prevNow = now;
     mx += (tx - mx) * .08; my += (ty - my) * .08; kick *= .96;

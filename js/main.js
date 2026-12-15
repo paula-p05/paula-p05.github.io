@@ -196,13 +196,35 @@
     const step = () => cards[1].offsetLeft - cards[0].offsetLeft;
     let x = 0, target = 0, idleAt = 0, hovering = false, dragging = null, moved = 0;
     let setWc = 0; const wrapX = () => { const w = setWc || (setWc = setW()); if (!w) return; if (x > -w * .5) { x -= w; target -= w; } else if (x < -w * 1.5) { x += w; target += w; } };
-    const centre = () => { setWc = setW(); x = target = -setWc; deck.style.setProperty("--tx", x + "px"); };
+    /* phones and tablets: the row scrolls natively (the finger's own momentum, never fights the page scroll);
+       the middle copy is shown, and the scroll position is shifted by one copy when it drifts too far */
+    const native = matchMedia("(pointer: coarse)").matches;
+    if (native) deck.classList.add("cards--native");
+    let nPos = 0, nSet = -1, nUserAt = 0, nTouch = false;
+    const nRail = () => native && innerWidth <= 800;
+    const centre = () => { setWc = setW();
+      if (nRail()) { deck.style.removeProperty("--tx"); nPos = nSet = deck.scrollLeft = setWc; return; }
+      x = target = -setWc; deck.style.setProperty("--tx", x + "px"); };
+    if (native) {
+      deck.addEventListener("touchstart", () => { nTouch = true; nUserAt = performance.now(); }, { passive: true });
+      addEventListener("touchend", () => { nTouch = false; nUserAt = performance.now(); }, { passive: true });
+      addEventListener("touchcancel", () => { nTouch = false; nUserAt = performance.now(); }, { passive: true });
+      deck.addEventListener("scroll", () => { if (Math.abs(deck.scrollLeft - nSet) > 1.5) { nUserAt = performance.now(); nPos = deck.scrollLeft; } }, { passive: true });
+    }
     requestAnimationFrame(centre); addEventListener("load", centre); addEventListener("resize", centre);
     const touchNow = () => { idleAt = performance.now() + 3500; };
     const deckSeen = onScreen(deck); let lastTx = "";
     (function run(now) {
       requestAnimationFrame(run);
       if (!deckSeen() && !dragging) return;   // off screen: nothing to move
+      if (nRail()) {
+        const quiet = !nTouch && now - nUserAt > 3500, settled = !nTouch && now - nUserAt > 250;
+        const w = setWc || (setWc = setW());
+        if (settled && w) { const sl = deck.scrollLeft; if (sl < w * .5 || sl > w * 1.5) { nPos = sl + (sl < w * .5 ? w : -w); nSet = deck.scrollLeft = nPos; } }
+        const sheetOpen = document.getElementById("sheetWrap")?.classList.contains("open");
+        if (quiet && !sheetOpen && !reduce) { nPos += .35; deck.scrollLeft = nPos; nSet = deck.scrollLeft; }   // gentle drift
+        return;
+      }
       const sheetOpen = document.getElementById("sheetWrap")?.classList.contains("open");
       if (!dragging && !hovering && !sheetOpen && now > idleAt && !reduce) target -= .35; // gentle drift
       x += (target - x) * (dragging ? .5 : .12);
@@ -239,7 +261,7 @@
       if (!dragging) return;
       const dx = e.clientX - dragging.x, dy = e.clientY - dragging.y;
       if (!dragging.axis && Math.hypot(dx, dy) > 12) dragging.axis = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
-      if (dragging.axis === "x") { target = dragging.t + dx; moved = Math.abs(dx); touchNow(); }
+      if (dragging.axis === "x" && !nRail()) { target = dragging.t + dx; moved = Math.abs(dx); touchNow(); }
     });
     /* a real finger tap opens the card straight from pointerup (a small wobble is still a tap), so taps never get
        lost to the browser's own scroll handling; the click that may follow is then ignored */
@@ -257,7 +279,7 @@
       if (moved > 12 || performance.now() - tapOpenedAt < 800) { e.preventDefault(); e.stopPropagation(); } // a drag is not a tap; a tap already opened
     }, true);
     deck.addEventListener("dragstart", e => e.preventDefault());
-    window.__rail = dir => { target = Math.round(target / step()) * step() - dir * step(); touchNow(); };
+    window.__rail = dir => { if (nRail()) { deck.scrollBy({ left: dir * step(), behavior: "smooth" }); nUserAt = performance.now(); return; } target = Math.round(target / step()) * step() - dir * step(); touchNow(); };
     const dio = new IntersectionObserver(es => es.forEach(e => {
       if (e.isIntersecting) { deck.classList.add("in"); setTimeout(() => { deck.classList.add("settled"); }, 1400); dio.disconnect(); }
     }), { threshold: .25 });
