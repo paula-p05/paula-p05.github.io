@@ -172,7 +172,7 @@ html:not(.has-cursor) .cursor { display: none; }
 .about__portrait:hover img { transform: scale(1.04); }
 .about__statement { font-size: clamp(30px, 3.9vw, 62px); line-height: 1.04; letter-spacing: -.025em; }
 .about__statement .serif { font-size: 1.1em; letter-spacing: 0; }
-.facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; margin-top: 70px; }
+.facts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 28px; margin-top: 70px; }
 .facts > div { padding-top: 12px; line-height: 1.45; }
 .facts .mono { display: block; margin-bottom: 8px; color: var(--grey); }
 
