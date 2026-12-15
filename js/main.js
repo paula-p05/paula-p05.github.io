@@ -137,7 +137,7 @@
   }, { passive: true });
 
   /* ───── MY WORK cards ───── */
-  if (!fine) { const h = $(".section__head > .mono"); if (h) h.textContent = "Swipe \u2192 \u00b7 tap a card to turn it"; }
+  if (!fine) { const h = $(".section__head > .mono"); if (h) h.textContent = matchMedia("(pointer: coarse)").matches && innerWidth <= 800 ? "Scroll \u2193 \u00b7 tap a card to open it" : "Swipe \u2192 \u00b7 tap a card to turn it"; }
   const deck = $("#cards");
   if (deck && window.PROJECTS) {
     // three copies of the deck side by side; the scroll position is quietly re-centred so the row never ends
@@ -209,9 +209,12 @@
        the middle copy is shown, and the scroll position is shifted by one copy when it drifts too far */
     const native = matchMedia("(pointer: coarse)").matches;
     if (native) deck.classList.add("cards--native");
+    // phones: a vertical stack instead of the row; each card turns over as it scrolls into view, a tap opens it
+    const stack = native && innerWidth <= 800;
+    if (stack) { deck.classList.remove("cards--native"); deck.classList.add("cards--stack"); }
     let nSet = -1, nUserAt = 0, nTouch = false, nDx = 0, lastDx = "", flipped = null;
-    const nRail = () => native && innerWidth <= 800;
-    const centre = () => { setWc = setW();
+    const nRail = () => native && !stack && innerWidth <= 800;
+    const centre = () => { if (stack) return; setWc = setW();
       if (nRail()) { deck.style.removeProperty("--tx"); nSet = deck.scrollLeft = setWc; return; }
       x = target = -setWc; deck.style.setProperty("--tx", x + "px"); };
     if (native) {
@@ -224,6 +227,7 @@
     const touchNow = () => { idleAt = performance.now() + 3500; };
     const deckSeen = onScreen(deck); let lastTx = "";
     (function run(now) {
+      if (stack) return;
       requestAnimationFrame(run);
       if (!deckSeen() && !dragging) { if (flipped) { flipped.classList.remove("is-flipped"); flipped = null; } return; }   // off screen: nothing to move
       if (nRail()) {
@@ -284,7 +288,7 @@
       const d = dragging; dragging = null; touchNow(); setTimeout(() => { moved = 0; }, 0);
       if (e?.type === "pointerup" && e.pointerType !== "mouse" && !d.axis && d.card && performance.now() - d.at < 700) {
         tapOpenedAt = performance.now();
-        if (!d.card.classList.contains("is-flipped")) {   // first tap turns the card over, a second tap opens it
+        if (!stack && !d.card.classList.contains("is-flipped")) {   // first tap turns the card over, a second tap opens it
           flipped?.classList.remove("is-flipped"); d.card.classList.add("is-flipped"); flipped = d.card; nUserAt = performance.now(); return;
         }
         const i = [...cards].indexOf(d.card) % N;
@@ -300,7 +304,14 @@
     const dio = new IntersectionObserver(es => es.forEach(e => {
       if (e.isIntersecting) { deck.classList.add("in"); setTimeout(() => { deck.classList.add("settled"); }, 1400); dio.disconnect(); }
     }), { threshold: .25 });
-    dio.observe(deck);
+    if (stack) {
+      dio.disconnect(); deck.classList.add("in", "settled");
+      const cio = new IntersectionObserver(es => es.forEach(e => {
+        if (e.intersectionRatio >= .4) e.target.classList.add("seen", "is-flipped");
+        else if (!e.isIntersecting) e.target.classList.remove("seen", "is-flipped");
+      }), { threshold: [0, .4] });
+      [...cards].forEach(c => { if (!c.dataset.clone) cio.observe(c); });
+    } else dio.observe(deck);
   }
 
   /* sparkles behind cards */

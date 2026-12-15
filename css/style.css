@@ -841,3 +841,15 @@ html.intro-logo.intro-logo-in .hero__stage.is-3d .hero__logo--3d { filter: blur(
   .intro__name span, .intro__hand .ch, .intro__logo, .intro__logo.on { filter: none !important; }
   html.intro-logo .hero__stage.is-3d .hero__logo--3d { filter: none !important; }
 }
+/* phones: the cards as a vertical stack, a little smaller and zigzagged so more background shows (main.js adds .cards--stack) */
+@media (max-width: 800px) {
+  .cards.cards--stack { display: flex !important; flex-direction: column; align-items: center; gap: 28px; overflow: visible !important; touch-action: auto; cursor: default; perspective: none; padding: 20px 0 30px; margin: 0; -webkit-mask-image: none; mask-image: none; }
+  .cards.cards--stack .card[data-clone] { display: none; }
+  .cards.cards--stack .card { width: 64vw; max-width: 290px; flex: none; translate: none; transform-style: flat; perspective: 1400px; scroll-snap-align: none;
+    opacity: 0; transform: translateY(70px) rotate(var(--tilt, 0deg)); transition: transform 1s cubic-bezier(.16, .84, .24, 1), opacity .8s ease; transition-delay: 0s; }
+  .cards.cards--stack .card:nth-child(odd) { --tilt: -2deg; align-self: flex-start; margin-left: 8vw; }
+  .cards.cards--stack .card:nth-child(even) { --tilt: 2deg; align-self: flex-end; margin-right: 8vw; }
+  .cards.cards--stack .card.seen { opacity: 1; transform: rotate(var(--tilt)); }
+  .cards.cards--stack .card .card__inner { transition-delay: .3s; }
+  .work:has(.cards--stack) .work__sparkles, .work:has(.cards--stack) .rail-nav { display: none !important; }
+}
