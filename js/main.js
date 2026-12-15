@@ -72,7 +72,7 @@
   /* staggered headings drift sideways as you scroll.
      Layout is measured once (and on resize / font load), so a scroll frame only writes transforms. */
   const drifters = $$("[data-drift]");
-  if (drifters.length && !reduce) {
+  if (drifters.length && !reduce && !matchMedia("(pointer: coarse)").matches) {
     const items = drifters.map(l => ({ l, d: +l.dataset.drift, top: 0, h: 0, max: Infinity }));
     const pageTop = el => { let y = 0; for (let n = el; n; n = n.offsetParent) y += n.offsetTop; return y; };
     let raf = 0;
@@ -128,7 +128,7 @@
   }, { passive: true });
 
   /* ───── MY WORK cards ───── */
-  if (!fine) { const h = $(".section__head > .mono"); if (h) h.textContent = "Swipe \u2192 \u00b7 tap a card to open"; }
+  if (!fine) { const h = $(".section__head > .mono"); if (h) h.textContent = "Swipe \u2192 \u00b7 tap a card to turn it"; }
   const deck = $("#cards");
   if (deck && window.PROJECTS) {
     // three copies of the deck side by side; the scroll position is quietly re-centred so the row never ends
@@ -200,29 +200,33 @@
        the middle copy is shown, and the scroll position is shifted by one copy when it drifts too far */
     const native = matchMedia("(pointer: coarse)").matches;
     if (native) deck.classList.add("cards--native");
-    let nPos = 0, nSet = -1, nUserAt = 0, nTouch = false;
+    let nSet = -1, nUserAt = 0, nTouch = false, nDx = 0, lastDx = "", flipped = null;
     const nRail = () => native && innerWidth <= 800;
     const centre = () => { setWc = setW();
-      if (nRail()) { deck.style.removeProperty("--tx"); nPos = nSet = deck.scrollLeft = setWc; return; }
+      if (nRail()) { deck.style.removeProperty("--tx"); nSet = deck.scrollLeft = setWc; return; }
       x = target = -setWc; deck.style.setProperty("--tx", x + "px"); };
     if (native) {
       deck.addEventListener("touchstart", () => { nTouch = true; nUserAt = performance.now(); }, { passive: true });
       addEventListener("touchend", () => { nTouch = false; nUserAt = performance.now(); }, { passive: true });
       addEventListener("touchcancel", () => { nTouch = false; nUserAt = performance.now(); }, { passive: true });
-      deck.addEventListener("scroll", () => { if (Math.abs(deck.scrollLeft - nSet) > 1.5) { nUserAt = performance.now(); nPos = deck.scrollLeft; } }, { passive: true });
+      deck.addEventListener("scroll", () => { if (Math.abs(deck.scrollLeft - nSet) > 1.5) nUserAt = performance.now(); }, { passive: true });
     }
     requestAnimationFrame(centre); addEventListener("load", centre); addEventListener("resize", centre);
     const touchNow = () => { idleAt = performance.now() + 3500; };
     const deckSeen = onScreen(deck); let lastTx = "";
     (function run(now) {
       requestAnimationFrame(run);
-      if (!deckSeen() && !dragging) return;   // off screen: nothing to move
+      if (!deckSeen() && !dragging) { if (flipped) { flipped.classList.remove("is-flipped"); flipped = null; } return; }   // off screen: nothing to move
       if (nRail()) {
-        const quiet = !nTouch && now - nUserAt > 3500, settled = !nTouch && now - nUserAt > 250;
+        // the finger scrolls the row natively; the slow drift slides the cards themselves (a transform), so it never
+        // depends on the browser accepting scroll changes
         const w = setWc || (setWc = setW());
-        if (settled && w) { const sl = deck.scrollLeft; if (sl < w * .5 || sl > w * 1.5) { nPos = sl + (sl < w * .5 ? w : -w); nSet = deck.scrollLeft = nPos; } }
+        if (!nTouch && now - nUserAt > 250 && w) { const sl = deck.scrollLeft; if (sl < w * .5 || sl > w * 1.5) nSet = deck.scrollLeft = sl + (sl < w * .5 ? w : -w); }
         const sheetOpen = document.getElementById("sheetWrap")?.classList.contains("open");
-        if (quiet && !sheetOpen && !reduce) { nPos += .35; deck.scrollLeft = nPos; nSet = deck.scrollLeft; }   // gentle drift
+        if (!nTouch && now - nUserAt > 2500 && !flipped && !sheetOpen && !reduce && w) {
+          nDx -= .35; if (nDx <= -w) nDx += w;
+          const v = nDx.toFixed(1) + "px"; if (v !== lastDx) { lastDx = v; deck.style.setProperty("--dx", v); }
+        }
         return;
       }
       const sheetOpen = document.getElementById("sheetWrap")?.classList.contains("open");
@@ -270,7 +274,11 @@
       if (!dragging) return;
       const d = dragging; dragging = null; touchNow(); setTimeout(() => { moved = 0; }, 0);
       if (e?.type === "pointerup" && e.pointerType !== "mouse" && !d.axis && d.card && performance.now() - d.at < 700) {
-        const i = [...cards].indexOf(d.card) % N; tapOpenedAt = performance.now();
+        tapOpenedAt = performance.now();
+        if (!d.card.classList.contains("is-flipped")) {   // first tap turns the card over, a second tap opens it
+          flipped?.classList.remove("is-flipped"); d.card.classList.add("is-flipped"); flipped = d.card; nUserAt = performance.now(); return;
+        }
+        const i = [...cards].indexOf(d.card) % N;
         window.openProject?.(i, d.card);
       }
     };
@@ -279,7 +287,7 @@
       if (moved > 12 || performance.now() - tapOpenedAt < 800) { e.preventDefault(); e.stopPropagation(); } // a drag is not a tap; a tap already opened
     }, true);
     deck.addEventListener("dragstart", e => e.preventDefault());
-    window.__rail = dir => { if (nRail()) { deck.scrollBy({ left: dir * step(), behavior: "smooth" }); nUserAt = performance.now(); return; } target = Math.round(target / step()) * step() - dir * step(); touchNow(); };
+    window.__rail = dir => { if (nRail()) { if (flipped) { flipped.classList.remove("is-flipped"); flipped = null; } deck.scrollBy({ left: dir * step(), behavior: "smooth" }); nUserAt = performance.now(); return; } target = Math.round(target / step()) * step() - dir * step(); touchNow(); };
     const dio = new IntersectionObserver(es => es.forEach(e => {
       if (e.isIntersecting) { deck.classList.add("in"); setTimeout(() => { deck.classList.add("settled"); }, 1400); dio.disconnect(); }
     }), { threshold: .25 });
@@ -303,7 +311,7 @@
   }
 
   /* marquee — speeds up and skews with scroll velocity */
-  const track = $(".marquee__track"), mq = $(".marquee");
+  const track = $(".marquee__track"), mq = $(".marquee"); const coarseMq = matchMedia("(pointer: coarse)").matches;
   if (track) {
     let x = 0, vel = 0, prev = scrollY, w = 0, sk = "";
     const measureW = () => { w = track.scrollWidth / 2; };
@@ -311,7 +319,7 @@
     const seen = onScreen(mq);
     (function run() {
       requestAnimationFrame(run);
-      const d = scrollY - prev; prev = scrollY; vel += (d - vel) * .1;
+      const d = scrollY - prev; prev = scrollY; vel += ((coarseMq ? 0 : d) - vel) * .1;   // phones: no scroll-linked speed-up or skew
       if (!seen()) return;
       x -= 1 + Math.abs(vel) * .6; if (w && -x > w) x += w;
       track.style.transform = `translate3d(${x.toFixed(1)}px,0,0)`;

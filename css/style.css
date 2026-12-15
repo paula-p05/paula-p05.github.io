@@ -806,7 +806,7 @@ html.intro-logo.intro-logo-in .hero__stage.is-3d .hero__logo--3d { filter: blur(
 @media (max-width: 800px) {
   .cards.cards--native { overflow-x: auto !important; overflow-y: hidden !important; touch-action: auto; cursor: default; scrollbar-width: none; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
   .cards.cards--native::-webkit-scrollbar { display: none; }
-  .cards.cards--native .card { translate: none; }
+  .cards.cards--native .card { translate: var(--dx, 0px) 0; }
 }
 /* the "Email copied" toast stays fully hidden until it is used (it peeked out under the phone toolbar) */
 .toast { visibility: hidden; transition: transform .5s var(--ease), visibility 0s .5s; }

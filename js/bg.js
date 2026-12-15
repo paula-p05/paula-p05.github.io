@@ -37,7 +37,7 @@
   const U = n => gl.getUniformLocation(pr, n), uR = U("r"), uT = U("t"), uM = U("m"), uS = U("s"), uK = U("k");
 
   const touch = matchMedia("(pointer: coarse)").matches;
-  const scale = touch ? .28 : innerWidth < 800 ? .5 : .75; // render below full resolution: soft and cheap (phones lowest, so it can keep moving while scrolling)
+  const scale = touch ? .5 : innerWidth < 800 ? .5 : .75; // render below full resolution: soft and cheap (phones lowest, so it can keep moving while scrolling)
   // size from the canvas itself (CSS: the largest viewport height), so a phone toolbar sliding in or out never resizes or clears it
   const size = () => { const w = Math.ceil((cv.clientWidth || innerWidth) * scale), h = Math.ceil((cv.clientHeight || innerHeight) * scale);
     if (w === cv.width && h === cv.height) return false; cv.width = w; cv.height = h; gl.viewport(0, 0, w, h); return true; };
@@ -55,7 +55,7 @@
   (function frame(now) {
     requestAnimationFrame(frame);
     if (document.hidden || (last && document.documentElement.classList.contains("intro-on")) || document.getElementById("sheetWrap")?.classList.contains("open")) { prevNow = 0; return; }   // paused
-    if (now - last < (touch ? 38 : 30)) return; last = now; // ~30fps is plenty for a background (~25 on phones)
+    if (now - last < 30) return; last = now; // ~30fps is plenty for a background (~25 on phones)
     clock += prevNow ? Math.min(.05, (now - prevNow) / 1000) : 0; prevNow = now;
     mx += (tx - mx) * .08; my += (ty - my) * .08; kick *= .96;
     gl.uniform2f(uR, cv.width, cv.height);
