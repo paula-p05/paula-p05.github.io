@@ -138,6 +138,14 @@ function reset() {
   group.position.set(0, 0, 0); label();
 }
 
+// a peeling piece lifts off, turns and drops away; it keeps going even after the final knock
+function peelStep(m, t) {
+  const u = m.userData, p = (t - u.peel) / 1000;
+  m.position.copy(u.dir).multiplyScalar(.03 * u.gap * (u.taps ?? taps) + .5 * p); m.position.y -= 1.6 * p * p;
+  m.quaternion.setFromAxisAngle(u.axis, u.spin * .7 * p); m.material.opacity = Math.max(0, 1 - p / 1.1);
+  m.visible = p < 1.2;
+}
+
 function tick(t) {
   if (!host) return;
   const e = (t - tCrack) / 1000;
@@ -151,13 +159,15 @@ function tick(t) {
     const D = .85, k = Math.min(1, e / D), fade = Math.max(0, Math.min(1, (e - .3) / (D - .3)));
     chunks.forEach(m => {
       const u = m.userData;
-      if (u.peel >= 0) return;                                  // already peeled off
+      if (u.peel >= 0) { peelStep(m, t); return; }             // already peeling: let it finish falling
       m.position.copy(u.dir).multiplyScalar(u.speed * (1.7 * e - .45 * e * e)).add(u.from); m.position.y -= 1.9 * e * e;
       m.quaternion.setFromAxisAngle(u.axis, u.spin * e * 1.5); m.scale.setScalar(1.014 * (1 - .15 * k));
       m.material.opacity = 1 - fade * fade * (3 - 2 * fade); m.visible = fade < .98; // gone pieces stop drawing
     });
     chrome.scale.setScalar(.96 + .04 * (1 - Math.pow(1 - k, 3)));
-    if (k >= 1) { state = "chrome"; chrome.scale.setScalar(1); chunks.forEach(m => m.visible = false); }
+    if (k >= 1) { state = "chrome"; chrome.scale.setScalar(1); chunks.forEach(m => { if (m.userData.peel < 0) m.visible = false; }); }
+  } else if (state === "chrome") {
+    chunks.forEach(m => { if (m.visible && m.userData.peel >= 0) peelStep(m, t); });   // late peels finish their fall
   } else if (state === "clay") {
     // each knock jolts the logo; the shell's seams open a little more with every knock
     const j = (t - tTap) / 1000, jolt = j < .35 ? Math.sin(j * 60) * .025 * (1 - j / .35) : 0;
@@ -165,12 +175,7 @@ function tick(t) {
     const c = taps / TAPS;
     chunks.forEach(m => {
       const u = m.userData;
-      if (u.peel >= 0) {                                        // peeling: the piece lifts off, turns and drops away
-        const p = (t - u.peel) / 1000;
-        m.position.copy(u.dir).multiplyScalar(.03 * u.gap * taps + .5 * p); m.position.y -= 1.6 * p * p;
-        m.quaternion.setFromAxisAngle(u.axis, u.spin * .7 * p); m.material.opacity = Math.max(0, 1 - p / 1.1);
-        m.visible = p < 1.2; return;
-      }
+      if (u.peel >= 0) { u.taps = taps; peelStep(m, t); return; }
       const gap = .012 * u.gap * c * TAPS * .5;                  // seams open (the chrome glints through)
       m.position.lerp(new THREE.Vector3().copy(u.dir).multiplyScalar(gap), .2);
       m.quaternion.setFromAxisAngle(u.axis, .025 * u.gap * c);
