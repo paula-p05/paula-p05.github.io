@@ -137,7 +137,7 @@
   }, { passive: true });
 
   /* ───── MY WORK cards ───── */
-  if (!fine) { const h = $(".section__head > .mono"); if (h) h.textContent = matchMedia("(pointer: coarse)").matches && innerWidth <= 800 ? "Scroll \u2193 \u00b7 tap a card to open it" : "Swipe \u2192 \u00b7 tap a card to turn it"; }
+  if (!fine) { const h = $(".section__head > .mono"); if (h) h.textContent = matchMedia("(pointer: coarse)").matches && innerWidth <= 800 ? "Swipe the top card \u00b7 tap to open" : "Swipe \u2192 \u00b7 tap a card to turn it"; }
   const deck = $("#cards");
   if (deck && window.PROJECTS) {
     // three copies of the deck side by side; the scroll position is quietly re-centred so the row never ends
@@ -209,7 +209,7 @@
        the middle copy is shown, and the scroll position is shifted by one copy when it drifts too far */
     const native = matchMedia("(pointer: coarse)").matches;
     if (native) deck.classList.add("cards--native");
-    // phones: a vertical stack instead of the row; each card turns over as it scrolls into view, a tap opens it
+    // phones: one pile of cards instead of the row; flick the top card away to see the next, a tap opens it
     const stack = native && innerWidth <= 800;
     if (stack) { deck.classList.remove("cards--native"); deck.classList.add("cards--stack"); }
     let nSet = -1, nUserAt = 0, nTouch = false, nDx = 0, lastDx = "", flipped = null;
@@ -306,11 +306,38 @@
     }), { threshold: .25 });
     if (stack) {
       dio.disconnect(); deck.classList.add("in", "settled");
-      const cio = new IntersectionObserver(es => es.forEach(e => {
-        if (e.intersectionRatio >= .4) e.target.classList.add("seen", "is-flipped");
-        else if (!e.isIntersecting) e.target.classList.remove("seen", "is-flipped");
-      }), { threshold: [0, .4] });
-      [...cards].forEach(c => { if (!c.dataset.clone) cio.observe(c); });
+      const order = [...cards].filter(c => !c.dataset.clone);   // order[0] is the top card
+      const count = document.createElement("div"); count.className = "pile-count mono"; deck.after(count);
+      const layout = () => {
+        order.forEach((c, k) => {
+          c.style.zIndex = 30 - k; c.style.setProperty("--pk", Math.min(k, 4));
+          c.classList.toggle("is-top", k === 0); c.classList.toggle("is-flipped", k === 0);
+          c.classList.toggle("is-deep", k > 3);
+        });
+        count.textContent = `${String(+order[0].dataset.index + 1).padStart(2, "0")} / ${String(N).padStart(2, "0")}`;
+      };
+      layout();
+      let p = null;
+      deck.addEventListener("touchstart", e => {
+        const c = e.target.closest(".card"); if (c !== order[0] || p) return;
+        p = { c, x: e.touches[0].clientX, y: e.touches[0].clientY, dx: 0, axis: null, t: performance.now() }; c.classList.add("is-drag");
+      }, { passive: true });
+      deck.addEventListener("touchmove", e => {
+        if (!p) return;
+        const dx = e.touches[0].clientX - p.x, dy = e.touches[0].clientY - p.y;
+        if (!p.axis && Math.hypot(dx, dy) > 8) p.axis = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
+        if (p.axis === "x") { p.dx = dx; p.c.style.setProperty("--dragx", `${dx}px`); p.c.style.setProperty("--dragr", `${dx * .06}deg`); }
+      }, { passive: true });
+      const release = () => {
+        if (!p) return; const { c, dx, t } = p; p = null; c.classList.remove("is-drag");
+        const fast = Math.abs(dx) > 30 && Math.abs(dx) / (performance.now() - t) > .5;
+        c.style.removeProperty("--dragx"); c.style.removeProperty("--dragr");
+        if (Math.abs(dx) < 90 && !fast) return;                  // not far enough: springs back
+        c.style.setProperty("--dir", dx > 0 ? 1 : -1); c.classList.add("is-thrown");
+        order.push(order.shift()); layout();                      // the next card turns over at once
+        setTimeout(() => c.classList.remove("is-thrown"), 420);   // then the thrown card slides back under the pile
+      };
+      addEventListener("touchend", release, { passive: true }); addEventListener("touchcancel", release, { passive: true });
     } else dio.observe(deck);
   }
 
