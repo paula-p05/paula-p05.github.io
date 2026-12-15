@@ -152,7 +152,7 @@
 
     /* flying cards: the portfolio's own cards, spiralling out of the centre toward the viewer */
     const stage = el.querySelector(".intro__cards");
-    const faces = P.map(p => p.thumb).filter(Boolean);
+    const faces = P.filter(p => p.id !== "the-ordinary").map(p => p.thumb).filter(Boolean);   // no Ordinary poster in the intro
     // decode the card images before the tap, so nothing stalls while the cards fly
     for (const src of [...new Set([...faces, "assets/img/logo-front.jpg"])]) { const im = new Image(); im.src = src; im.decode?.().catch(() => {}); }
     function launch(i) {
