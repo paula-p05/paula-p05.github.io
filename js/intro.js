@@ -103,7 +103,7 @@
       <canvas class="intro__fx" aria-hidden="true"></canvas>
       <div class="intro__cards" aria-hidden="true"></div>
       <button class="intro__deck" type="button" aria-label="Enter the portfolio">
-        <span class="intro__card"><span class="intro__art"></span><img src="assets/img/logo-front.jpg" alt=""><b class="mono">PP</b><em class="mono">Portfolio ✦</em></span>
+        <span class="intro__card"><span class="intro__art"></span><img src="assets/img/logo-cut.png" alt=""><b class="mono">PP</b><em class="mono">Portfolio ✦</em></span>
       </button>
       <p class="intro__hint mono">Tap the card to enter</p>
       <div class="intro__flash" aria-hidden="true"></div>
@@ -152,12 +152,11 @@
 
     /* flying cards: the portfolio's own cards, spiralling out of the centre toward the viewer */
     const stage = el.querySelector(".intro__cards");
-    const faces = P.filter(p => p.id !== "the-ordinary").map(p => p.thumb).filter(Boolean);   // no Ordinary poster in the intro
-    // decode the card images before the tap, so nothing stalls while the cards fly
-    for (const src of [...new Set([...faces, "assets/img/logo-front.jpg"])]) { const im = new Image(); im.src = src; im.decode?.().catch(() => {}); }
+    // decode the logo before the tap, so nothing stalls while the cards fly
+    { const im = new Image(); im.src = "assets/img/logo-cut.png"; im.decode?.().catch(() => {}); }
     function launch(i) {
       const c = document.createElement("span");
-      const face = i % 3 === 1 && faces.length ? `<img src="${faces[i % faces.length]}" alt="">` : `<span class="intro__art"></span><img class="logo" src="assets/img/logo-front.jpg" alt="">`;
+      const face = `<span class="intro__art"></span><img class="logo" src="assets/img/logo-cut.png" alt="">`;   // every card face-down: logo side only
       c.className = "intro__fly"; c.innerHTML = face; stage.append(c);
       // cards follow one shared spiral path in two mirrored arms, one right after another, so they read as a flowing ribbon
       const rnd = (a, b) => a + Math.random() * (b - a);

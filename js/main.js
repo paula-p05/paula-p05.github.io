@@ -144,7 +144,7 @@
         <div class="card__inner">
           <div class="card__face card__back">
             <div class="card__back-art"></div>
-            <img class="card__back-logo" src="assets/img/logo-front.jpg" alt="">
+            <img class="card__back-logo" src="assets/img/logo-cut.png" alt="">
             <span class="card__back-num">${String(i + 1).padStart(2, "0")}</span>
             <span class="card__back-mark">Portfolio ✦</span>
             <div class="card__holo"></div><div class="card__glare"></div>
