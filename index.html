@@ -20,6 +20,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Raleway:wght@500;700&family=Space+Mono&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
+  <script>/* the intro plays once per visit: cover the page from the very first paint so the site never flashes before it */
+    try { if (!sessionStorage.getItem("introSeen") && !matchMedia("(prefers-reduced-motion: reduce)").matches) { document.documentElement.classList.add("intro-pre"); setTimeout(() => document.documentElement.classList.remove("intro-pre"), 8000); } } catch (e) {}
+  </script>
+  <style>html.intro-pre, html.intro-pre body { background: #0b0b0c; overflow: hidden; } html.intro-pre body > :not(.intro) { visibility: hidden !important; }</style>
   <script type="importmap">
     { "imports": {
       "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",

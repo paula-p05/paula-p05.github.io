@@ -93,7 +93,8 @@
   if (!window.__introPending) return;
 
   /* ---------------- intro overlay ---------------- */
-  addEventListener("DOMContentLoaded", () => {
+  // build it straight away (this script sits at the end of <body>), not after DOMContentLoaded, which waits for three.js to download
+  const build = () => {
     document.documentElement.classList.add("intro-on");
     const P = window.PROJECTS || [];
     const el = document.createElement("div");
@@ -108,6 +109,7 @@
       <div class="intro__flash" aria-hidden="true"></div>
       <button class="intro__skip mono" type="button">Skip intro</button>`;
     document.body.append(el);
+    document.documentElement.classList.remove("intro-pre");   // the intro is in place: stop covering the page
 
     /* swirl shader: same chrome language as the page background, wound into a vortex */
     const cv = el.querySelector(".intro__fx"), gl = cv.getContext("webgl", { antialias: false });
@@ -121,13 +123,13 @@
         void main(){
           vec2 uv = (gl_FragCoord.xy - .5*r) / r.y;
           float rad = length(uv), ang = atan(uv.y, uv.x);
-          ang += k * (2.6 / (rad + .25)) + t * (.15 + k * 1.1);          // the vortex winds tighter as k rises
+          ang += k * (1.7 / (rad + .35)) + t * (.12 + k * .8);           // the vortex winds tighter as k rises (gently)
           vec2 p = vec2(cos(ang), sin(ang)) * rad * 2.2;
           vec2 q = vec2(fbm(p + t*.08), fbm(p + vec2(5.2,1.3) - t*.07));
           float f = fbm(p + 2.6*q);
-          float c = .5 + .5*sin(f*10. + q.x*4. - t*.6);
-          c = mix(.07, .86, smoothstep(.2, .95, c));                     // graphite → silver
-          c += .35 * pow(abs(sin(f*8. + 1.3)), 24.);                    // chrome highlights
+          float c = .5 + .5*sin(f*6. + q.x*2.5 - t*.5);               // broad, soft bands
+          c = mix(.16, .74, smoothstep(.0, 1., c));                      // graphite → silver, low contrast
+          c += .12 * pow(abs(sin(f*6. + 1.3)), 10.);                    // soft chrome sheen
           c *= smoothstep(1.25, .05, rad) * .9 + .1;                    // vignette
           c = mix(.06, c, clamp(k*1.4 + .08, 0., 1.));                  // calm before the tap
           gl_FragColor = vec4(c, c*.995, c*.985 + .01, 1.);
@@ -266,5 +268,6 @@
       setTimeout(() => { cancelAnimationFrame(raf); el.remove(); }, 800);
     });
     addEventListener("keydown", function key(e) { if (!started && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); go(true); removeEventListener("keydown", key); } });
-  });
+  };
+  if (document.body) build(); else addEventListener("DOMContentLoaded", build);
 })();

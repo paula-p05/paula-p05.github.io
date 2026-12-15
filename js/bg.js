@@ -37,8 +37,10 @@
   const U = n => gl.getUniformLocation(pr, n), uR = U("r"), uT = U("t"), uM = U("m"), uS = U("s"), uK = U("k");
 
   const scale = innerWidth < 800 ? .5 : .75; // render below full resolution: soft and cheap (lower still on phones)
-  const size = () => { cv.width = Math.ceil(innerWidth * scale); cv.height = Math.ceil(innerHeight * scale); gl.viewport(0, 0, cv.width, cv.height); };
-  size(); addEventListener("resize", size);
+  // size from the canvas itself (CSS: the largest viewport height), so a phone toolbar sliding in or out never resizes or clears it
+  const size = () => { const w = Math.ceil((cv.clientWidth || innerWidth) * scale), h = Math.ceil((cv.clientHeight || innerHeight) * scale);
+    if (w === cv.width && h === cv.height) return false; cv.width = w; cv.height = h; gl.viewport(0, 0, w, h); return true; };
+  size(); addEventListener("resize", () => { if (size()) last = 0; });   // repaint straight away after a real resize
 
   let mx = innerWidth / 2, my = innerHeight / 2, tx = mx, ty = my, kick = 0, last = 0;
   addEventListener("pointermove", e => { tx = e.clientX; ty = e.clientY; kick = Math.min(1, kick + .08); }, { passive: true });
@@ -49,15 +51,19 @@
   let shown = false;
   // phones: hold the background still while the page is scrolling, so the GPU is free for a smooth scroll
   const touch = matchMedia("(pointer: coarse)").matches; let scrollingUntil = 0;
-  if (touch) addEventListener("scroll", () => { scrollingUntil = performance.now() + 180; }, { passive: true });
+  if (touch) addEventListener("scroll", () => { scrollingUntil = performance.now() + 220; }, { passive: true });
+  // the flow keeps its own clock, which stands still while paused, so it carries on from where it stopped instead of jumping
+  let clock = performance.now() / 1000, prevNow = 0;
   (function frame(now) {
     requestAnimationFrame(frame);
-    if (document.hidden || (last && document.documentElement.classList.contains("intro-on")) || now - last < 30 || (shown && now < scrollingUntil) || document.getElementById("sheetWrap")?.classList.contains("open")) return; last = now; // ~30fps is plenty for a background
+    if (document.hidden || (last && document.documentElement.classList.contains("intro-on")) || (shown && last && now < scrollingUntil) || document.getElementById("sheetWrap")?.classList.contains("open")) { prevNow = 0; return; }   // paused
+    if (now - last < 30) return; last = now; // ~30fps is plenty for a background
+    clock += prevNow ? Math.min(.05, (now - prevNow) / 1000) : 0; prevNow = now;
     mx += (tx - mx) * .08; my += (ty - my) * .08; kick *= .96;
     gl.uniform2f(uR, cv.width, cv.height);
-    gl.uniform1f(uT, reduce ? 0 : now / 1000);
-    gl.uniform2f(uM, mx * scale, (innerHeight - my) * scale);
-    gl.uniform1f(uS, scrollY / innerHeight * .25);
+    gl.uniform1f(uT, reduce ? 0 : clock);
+    gl.uniform2f(uM, mx * scale, cv.height - my * scale);
+    gl.uniform1f(uS, touch ? 0 : scrollY / innerHeight * .25);   // phones: the pattern does not follow the scroll, so it never jumps
     gl.uniform1f(uK, kick);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     if (!shown && !gl.isContextLost()) { shown = true; cv.classList.add("on"); }
