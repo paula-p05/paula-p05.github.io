@@ -132,7 +132,7 @@ html:not(.has-cursor) .cursor { display: none; }
   background: #fbfbfa; padding: 9px; box-shadow: 0 1px 0 rgba(255,255,255,.9) inset, 0 24px 50px -20px rgba(0,0,0,.45), 0 0 0 1px rgba(0,0,0,.06); }
 .card__front { transform: rotateY(180deg); display: grid; grid-template-rows: 1fr auto; }
 /* back */
-.card__back-art { position: absolute; inset: 9px; border-radius: 11px; overflow: hidden; background: url("../assets/img/foil.jpg") center/cover; filter: grayscale(1) contrast(1.05) brightness(1.08); }
+.card__back-art { position: absolute; inset: 9px; border-radius: 11px; overflow: hidden; background: url("../assets/img/foil-card.jpg") center/cover; filter: grayscale(1) contrast(1.05) brightness(1.08); }
 .card__back-art::after { content: ""; position: absolute; inset: 0; background: repeating-radial-gradient(circle at 50% 48%, rgba(255,255,255,.0) 0 14px, rgba(255,255,255,.35) 15px 16px); mix-blend-mode: overlay; }
 .card__back-logo { position: absolute; left: 50%; top: 48%; width: 62%; transform: translate(-50%, -50%); filter: contrast(1.2); }
 .card__back-num { position: absolute; left: 20px; top: 18px; font-family: var(--mono); font-size: 11px; letter-spacing: .14em; color: var(--ink); }
@@ -533,11 +533,11 @@ html.intro-on, html.intro-on body { overflow: hidden; }
 .intro__cards { position: absolute; inset: 0; pointer-events: none; }
 .intro__fly { position: absolute; left: 50%; top: 50%; width: 84px; aspect-ratio: 5 / 7; border-radius: 7px; background: #fbfbfa; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,.45), inset 0 0 0 1px rgba(0,0,0,.1); will-change: transform; }
 .intro__fly img { width: 100%; height: 100%; object-fit: contain; padding: 6px; background: #fff; }
-.intro__fly .intro__art { position: absolute; inset: 4px; border-radius: 5px; background: url("../assets/img/foil.jpg") center/cover; filter: grayscale(1) brightness(1.1); }
+.intro__fly .intro__art { position: absolute; inset: 4px; border-radius: 5px; background: url("../assets/img/foil-card.jpg") center/cover; filter: grayscale(1) brightness(1.1); }
 .intro__fly img.logo { position: absolute; inset: 22% 16%; width: 68%; height: auto; padding: 0; background: none; }
 .intro__deck { position: relative; z-index: 2; border: 0; background: none; padding: 0; cursor: pointer; animation: deckIdle 3.2s ease-in-out infinite; }
 .intro__card { position: relative; display: block; width: clamp(118px, 13vw, 160px); aspect-ratio: 5 / 7; border-radius: 12px; background: #fbfbfa; box-shadow: 0 24px 50px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.08); overflow: hidden; transition: transform .5s var(--ease); }
-.intro__card .intro__art { position: absolute; inset: 7px; border-radius: 8px; background: url("../assets/img/foil.jpg") center/cover; filter: grayscale(1) brightness(1.1) contrast(1.05); }
+.intro__card .intro__art { position: absolute; inset: 7px; border-radius: 8px; background: url("../assets/img/foil-card.jpg") center/cover; filter: grayscale(1) brightness(1.1) contrast(1.05); }
 .intro__card .intro__art::after { content: ""; position: absolute; inset: 0; background: repeating-radial-gradient(circle at 50% 48%, rgba(255,255,255,0) 0 10px, rgba(255,255,255,.4) 11px 12px); mix-blend-mode: screen; }
 .intro__card img { position: absolute; left: 50%; top: 48%; width: 64%; transform: translate(-50%, -50%); }
 .intro__card b { position: absolute; left: 13px; top: 11px; font-size: 10px; letter-spacing: .14em; color: #111; }
@@ -573,7 +573,7 @@ html.sound-on .soundtog i { animation: eq 1s steps(4) infinite; }
 .pcard__float { animation: pcardIdle 5.5s ease-in-out infinite; }
 @keyframes pcardIdle { 0%, 100% { transform: translateY(0) rotate(-1.6deg); } 50% { transform: translateY(-9px) rotate(1.6deg); } }
 .pcard__card { position: relative; aspect-ratio: 5 / 7; border-radius: 14px; background: #fbfbfa; box-shadow: 0 24px 40px rgba(0,0,0,.18), 0 2px 6px rgba(0,0,0,.08), inset 0 0 0 1px rgba(0,0,0,.06); overflow: hidden; transform-style: preserve-3d; will-change: transform; }
-.pcard__art { position: absolute; inset: 8px; border-radius: 9px; background: url("../assets/img/foil.jpg") center/cover; filter: grayscale(1) brightness(1.12) contrast(1.05); }
+.pcard__art { position: absolute; inset: 8px; border-radius: 9px; background: url("../assets/img/foil-card.jpg") center/cover; filter: grayscale(1) brightness(1.12) contrast(1.05); }
 .pcard__art::after { content: ""; position: absolute; inset: 0; background: repeating-radial-gradient(circle at 50% 42%, rgba(255,255,255,0) 0 11px, rgba(255,255,255,.35) 12px 13px); mix-blend-mode: screen; }
 .pcard__win { position: absolute; left: 15%; right: 15%; top: 13%; bottom: 18%; border-radius: 50% 50% 10px 10px / 34% 34% 10px 10px; background: radial-gradient(circle at 50% 35%, #ffffff, #e6e5e1 70%); box-shadow: inset 0 0 0 1px rgba(0,0,0,.12), 0 6px 14px rgba(0,0,0,.12); overflow: hidden; }
 .pcard__win img { position: absolute; left: 50%; bottom: 0; width: 118%; transform: translateX(-50%); filter: grayscale(1) contrast(1.05); }
@@ -811,3 +811,19 @@ html.intro-logo.intro-logo-in .hero__stage.is-3d .hero__logo--3d { filter: blur(
 /* the "Email copied" toast stays fully hidden until it is used (it peeked out under the phone toolbar) */
 .toast { visibility: hidden; transition: transform .5s var(--ease), visibility 0s .5s; }
 .toast.show { visibility: visible; transition: transform .5s var(--ease), visibility 0s; }
+
+/* ── phones and tablets: smooth scrolling ──
+   Measured in iPhone Safari: these effects were redrawn on every frame of a scroll. Each is swapped for a still
+   equivalent on touch screens, so the look stays the same and the phone only moves what really moves. */
+/* the old turntable GIF stays hidden for good once the live 3D logo is showing (an invisible GIF still decodes every frame) */
+.hero__stage.is-3d img.hero__logo { display: none !important; }
+@media (hover: none), (pointer: coarse) {
+  .cursor { display: none !important; }                                   /* no mouse, no cursor (its GIF kept animating) */
+  .hero__logo--3d, .contact__logo--3d, html.intro-logo.intro-logo-in .hero__stage.is-3d .hero__logo--3d { filter: none !important; }   /* the floor shadow below stays */
+  body::after { mix-blend-mode: normal; opacity: .035; }                  /* grain without blending the whole screen */
+  .nav.is-solid { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(232, 231, 227, .95); }
+  .card__holo, .card__glare { display: none; }                            /* mouse-only shine layers */
+}
+/* iPhone Safari will not finger-scroll a row whose container has 3D perspective: give each card its own instead */
+.cards.cards--native { perspective: none; }
+.cards.cards--native .card { transform-style: flat; perspective: 1600px; }
