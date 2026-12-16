@@ -35,7 +35,7 @@
     } else if (m.poster) stage.insertAdjacentHTML("beforeend", posterHTML);
     else if (m.logo3d) {
       const box = document.createElement("div"); box.className = "logo3d"; box.dataset.drag = ""; box.dataset.cursor = "Drag"; stage.appendChild(box);
-      import("./logo3d.js?v=20261216e").then(mod => { logo3d = mod; if (P[cur].media[media] === m) mod.mount(box); })
+      import("./logo3d.js?v=20261216f").then(mod => { logo3d = mod; if (P[cur].media[media] === m) mod.mount(box); })
         .catch(() => { box.innerHTML = `<img src="assets/img/logo-3q.jpg" alt="" style="width:100%;height:100%;object-fit:contain">`; });
     }
     [...thumbs.children].forEach((b, n) => b.classList.toggle("on", n === k));
