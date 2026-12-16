@@ -123,7 +123,7 @@
         void main(){
           vec2 uv = (gl_FragCoord.xy - .5*r) / r.y;
           float rad = length(uv), ang = atan(uv.y, uv.x);
-          ang += k * (1.7 / (rad + .35)) + t * (.12 + k * .8);           // the vortex winds tighter as k rises (gently)
+          // no vortex: the chrome just flows softly in place
           vec2 p = vec2(cos(ang), sin(ang)) * rad * 2.2;
           vec2 q = vec2(fbm(p + t*.08), fbm(p + vec2(5.2,1.3) - t*.07));
           float f = fbm(p + 2.6*q);
@@ -197,18 +197,19 @@
       cv.className = "intro__pixels"; document.body.append(cv);
       const hand = el.querySelector(".intro__hand"), hr = hand?.getBoundingClientRect();
       const cx = hr ? hr.left + hr.width / 2 : W / 2, cy = hr ? hr.top + hr.height / 2 : H / 2;
-      const GAP = W < 800 ? 15 : 20, R0 = GAP * .74, far = Math.hypot(Math.max(cx, W - cx), Math.max(cy, H - cy));
+      const GAP = W < 800 ? 10 : 13, R0 = GAP * .74, far = Math.hypot(Math.max(cx, W - cx), Math.max(cy, H - cy));
       const dots = [];
       for (let y = GAP / 2; y < H + GAP; y += GAP) for (let x = GAP / 2; x < W + GAP; x += GAP)
-        dots.push({ x, y, d: Math.hypot(x - cx, y - cy) / far * .75 + Math.random() * .25 }); // outward from the name, a little ragged
+        dots.push({ x, y, d: Math.hypot(x - cx, y - cy) / far * .88 + Math.random() * .12 }); // outward from the name in one soft wave
       // one dot drawn once, then stamped at each size: far lighter than drawing thousands of circles every frame
       const spr = document.createElement("canvas"), S = Math.ceil(R0 * 2 * dpr); spr.width = spr.height = S;
       const sg = spr.getContext("2d"); sg.fillStyle = "#ebebe9"; sg.beginPath(); sg.arc(S / 2, S / 2, S / 2, 0, Math.PI * 2); sg.fill();
       const draw = p => {
         g.clearRect(0, 0, W, H);
         for (const o of dots) {
-          const q = Math.min(1, Math.max(0, (p - o.d * .62) / .38)); if (q >= 1) continue;
-          const r = R0 * (1 - q * q * (3 - 2 * q)); if (r > .3) g.drawImage(spr, o.x - r, o.y - r, r * 2, r * 2);
+          const q = Math.min(1, Math.max(0, (p - o.d * .5) / .5)); if (q >= 1) continue;
+          const e = q * q * (3 - 2 * q), r = R0 * (1 - e), z = 1 + e * .35;   // each pixel shrinks as it zooms outward
+          if (r > .3) g.drawImage(spr, cx + (o.x - cx) * z - r, cy + (o.y - cy) * z - r, r * 2, r * 2);
         }
       };
       draw(0);
@@ -217,9 +218,9 @@
       const logo = el.querySelector(".intro__logo"); if (logo) { logo.style.zIndex = 266; document.body.append(logo); }
       document.documentElement.classList.add("handoff"); document.documentElement.classList.remove("intro-on"); done();
       cancelAnimationFrame(raf); el.remove();
-      const t0 = performance.now(), dur = 1250;
+      const t0 = performance.now(), dur = 1900;
       (function step(now) {
-        const p = Math.min(1, (now - t0) / dur); draw(p);
+        const p = Math.min(1, (now - t0) / dur); draw(p); cv.style.opacity = 1 - Math.max(0, p - .6) / .4;   // the last of the dots melt away instead of popping off
         const fade = Math.max(0, 1 - Math.max(0, p - .35) / .5);
         if (hand) hand.style.opacity = fade;              // the solid name gives way to the pixel name
         if (logo) logo.style.opacity = fade;              // and the intro logo to the live 3D one beneath it

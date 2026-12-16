@@ -936,3 +936,6 @@ html.intro-logo.intro-logo-in .hero__stage.is-3d .hero__logo--3d { filter: blur(
   .sheet__stage, .sheet.single .sheet__stage { min-height: min(clamp(170px, 34svh, 320px), calc((100vw - 84px) / var(--ar, 1.4))); }
   .sheet__summary { line-height: 1.36; }
 }
+/* intro: the tapped card zooms straight toward the viewer into the flash (no spin) */
+@keyframes deckZoom { 0% { transform: scale(1); } 100% { transform: scale(7); opacity: 0; } }
+.intro.go .intro__deck { animation: deckZoom .75s cubic-bezier(.6, 0, .35, 1) forwards; }
