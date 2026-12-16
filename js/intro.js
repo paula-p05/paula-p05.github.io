@@ -175,18 +175,89 @@
       Object.assign(im.style, { left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px" });
       el.append(im); requestAnimationFrame(() => requestAnimationFrame(() => im.classList.add("on")));
     }
+    /* the tapped card breaks into its own pixels, which fly to where the logo and name sit on the page and form them */
+    const foil = new Image(); foil.src = "assets/img/foil-card.jpg";
+    const mark = new Image(); mark.src = "assets/img/logo-cut.png";
+    function shatter() {
+      const W = innerWidth, H = innerHeight, phone = W < 800, STEP = phone ? 4 : 5;
+      const card = el.querySelector(".intro__card").getBoundingClientRect();
+      // 1. the card as an image: white border, foil art, logo in the middle
+      const src = document.createElement("canvas"), sg = src.getContext("2d");
+      src.width = Math.ceil(card.width); src.height = Math.ceil(card.height);
+      sg.fillStyle = "#fbfbfa"; sg.fillRect(0, 0, src.width, src.height);
+      const inset = 7, aw = src.width - inset * 2, ah = src.height - inset * 2;
+      if (foil.naturalWidth) { const s = Math.max(aw / foil.naturalWidth, ah / foil.naturalHeight), fw = foil.naturalWidth * s, fh = foil.naturalHeight * s;
+        sg.save(); sg.beginPath(); sg.rect(inset, inset, aw, ah); sg.clip(); sg.filter = "grayscale(1) brightness(1.1)";
+        sg.drawImage(foil, inset + (aw - fw) / 2, inset + (ah - fh) / 2, fw, fh); sg.restore(); }
+      if (mark.naturalWidth) { const mw = src.width * .64, mh = mw * mark.naturalHeight / mark.naturalWidth; sg.drawImage(mark, (src.width - mw) / 2, src.height * .48 - mh / 2, mw, mh); }
+      const cd = sg.getImageData(0, 0, src.width, src.height).data;
+      const parts = [];
+      for (let y = STEP / 2; y < src.height; y += STEP) for (let x = STEP / 2; x < src.width; x += STEP) {
+        const i = ((y | 0) * src.width + (x | 0)) * 4;
+        parts.push({ x0: card.left + x, y0: card.top + y, c: (cd[i] + cd[i + 1] + cd[i + 2]) / 3 });
+      }
+      // 2. where they go: the page's own logo and name, drawn as a mask at their exact spots
+      const m = document.createElement("canvas"), mg = m.getContext("2d"); m.width = W; m.height = H;
+      const hero = document.querySelector(".hero__name");
+      const logoBox = [...document.querySelectorAll(".hero__logo, .hero__stage")].map(e => e.getBoundingClientRect()).find(r => r.width > 0);
+      if (logoBox && mark.naturalWidth) { const s = Math.min(logoBox.width / mark.naturalWidth, logoBox.height / mark.naturalHeight) * .78, lw = mark.naturalWidth * s, lh = mark.naturalHeight * s;
+        mg.drawImage(mark, logoBox.left + (logoBox.width - lw) / 2, logoBox.top + (logoBox.height - lh) / 2, lw, lh); }
+      if (hero) { const cs = getComputedStyle(hero); mg.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; mg.textAlign = "center"; mg.textBaseline = "middle"; mg.fillStyle = "#000";
+        // measure the letters on a still copy (the page's own letters are mid-animation, shifted down), placed exactly over the name
+        const hr = hero.getBoundingClientRect(), n = hero.cloneNode(true); n.removeAttribute("data-split"); n.querySelector(".hero__dots")?.remove();
+        for (const k of ["fontFamily", "fontWeight", "fontSize", "letterSpacing", "lineHeight", "whiteSpace", "textAlign", "textTransform"]) n.style[k] = cs[k];
+        Object.assign(n.style, { position: "fixed", left: hr.left + "px", top: hr.top + "px", width: hr.width + "px", margin: 0, visibility: "hidden", transform: "none" });
+        n.querySelectorAll("*").forEach(c => { c.style.transform = "none"; c.style.translate = "none"; });
+        document.body.append(n);
+        const walk = document.createTreeWalker(n, NodeFilter.SHOW_TEXT), rg = document.createRange();
+        for (let t; (t = walk.nextNode());) for (let i = 0; i < t.length; i++) { const ch = t.data[i]; if (!ch.trim()) continue;
+          rg.setStart(t, i); rg.setEnd(t, i + 1); const r = rg.getBoundingClientRect(); if (r.width) mg.fillText(ch, r.left + r.width / 2, r.top + r.height / 2); }
+        n.remove(); }
+      const md = mg.getImageData(0, 0, W, H).data, goals = [];
+      for (let y = STEP / 2; y < H; y += STEP) for (let x = STEP / 2; x < W; x += STEP) { const i = ((y | 0) * W + (x | 0)) * 4 + 3; if (md[i] > 110) goals.push({ x, y, name: hero && y > (logoBox ? logoBox.bottom - 4 : 0) }); }
+      if (!goals.length) return 0;
+      // 3. pair them up left-to-right, so the pixels flow across rather than criss-crossing
+      parts.sort((a, b) => a.x0 - b.x0 + (a.y0 - b.y0) * .15); goals.sort((a, b) => a.x - b.x + (a.y - b.y) * .15);
+      const n = parts.length;
+      parts.forEach((p, i) => { const q = goals[Math.floor(i * goals.length / n)]; p.x1 = q.x; p.y1 = q.y; p.c1 = q.name ? 18 : 70;
+        p.delay = Math.random() * 260 + (Math.abs(p.x0 - (card.left + card.width / 2)) / card.width) * 120; p.bend = (Math.random() - .5) * 90; });
+      // goals with no pixel yet get one too, so the shapes read as whole letters
+      for (let j = 0; j < goals.length; j++) if (j % Math.max(1, Math.round(goals.length / Math.max(1, goals.length - n))) === 0 && goals.length > n) {
+        const q = goals[j], p = parts[Math.floor(Math.random() * n)];
+        parts.push({ x0: p.x0, y0: p.y0, c: p.c, x1: q.x, y1: q.y, c1: q.name ? 18 : 70, delay: p.delay + 60, bend: p.bend }); }
+      // 4. fly
+      const cv = document.createElement("canvas"), g = cv.getContext("2d"), dpr = Math.min(2, devicePixelRatio || 1);
+      cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0); cv.className = "intro__shatter"; el.append(cv);
+      const FLY = 1050, sz = STEP * .86, t0 = performance.now();
+      el.querySelector(".intro__deck").style.visibility = "hidden";
+      (function frame(now) {
+        const t = now - t0; g.clearRect(0, 0, W, H);
+        for (const p of parts) {
+          const u = Math.min(1, Math.max(0, (t - p.delay) / FLY)), e = u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+          const x = p.x0 + (p.x1 - p.x0) * e + Math.sin(e * Math.PI) * p.bend, y = p.y0 + (p.y1 - p.y0) * e;
+          const c = Math.round(p.c + (p.c1 - p.c) * e), s = sz * (1 + Math.sin(e * Math.PI) * .6);
+          g.fillStyle = `rgb(${c},${c},${c})`; g.fillRect(x - s / 2, y - s / 2, s, s);
+        }
+        const fade = Math.max(0, (t - FLY - 380) / 450); cv.style.opacity = 1 - fade;   // the real logo and name take over underneath
+        if (fade < 1) requestAnimationFrame(frame); else cv.remove();
+      })(t0);
+      return FLY + 300;                                         // when the pixels have landed
+    }
+
     let started = false;
     function go(withSound) {
       if (started) return; started = true;
       scrollTo(0, 0);
       // the intro is silent (no sound at all)
       buzz([22, 35, 14, 35, 30]);
-      el.classList.add("go"); kTarget = 1;
-      // short version: the tapped card swoops away into the flash, the logo and name land, then the pixels open the site
-      setTimeout(() => { el.classList.add("flash"); buzz([60, 40, 110, 50, 35]); showLogo(); }, 650);
-      setTimeout(() => { kTarget = .25; showName(); buzz([14, 60, 14]); }, 850);
-      setTimeout(() => el.classList.add("settle"), 1050);          // the light after the flash evens out into one flat tone
-      setTimeout(pixelOut, 2300);                                   // long enough to see the logo and name together
+      el.classList.add("go", "shatter"); kTarget = .25;
+      setTimeout(() => el.classList.add("flash"), 60);              // the room lightens as the card breaks apart
+      let land = 0; try { land = shatter(); } catch (e) {}
+      if (!land) { el.querySelector(".intro__deck").style.visibility = ""; el.classList.remove("shatter"); land = 650; }   // fallback: the card simply zooms away
+      setTimeout(() => { showLogo(); buzz([60, 40, 110, 50, 35]); }, land - 250);
+      setTimeout(() => { showName(); buzz([14, 60, 14]); }, land - 150);
+      setTimeout(() => el.classList.add("settle"), land);          // the light evens out into one flat tone
+      setTimeout(pixelOut, land + 1300);                            // long enough to see the logo and name together
     }
 
     /* seamless entry: the intro breaks into round pixels that shrink away, spreading out from the name, revealing the

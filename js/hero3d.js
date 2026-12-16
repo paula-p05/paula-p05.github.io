@@ -2,7 +2,7 @@
    Used twice: the hero logo and the Get in touch logo. Each GIF stays as a fallback and is hidden only once its 3D
    logo has drawn a first frame. Each one pauses when it is off screen or a project card is open. */
 import * as THREE from "three";
-import { smoothRing, chromeMaterial } from "./logo3d.js?v=20261216p";
+import { smoothRing, chromeMaterial } from "./logo3d.js?v=20261216q";
 
 const gl = document.createElement("canvas").getContext("webgl2");
 const phone = matchMedia("(max-width: 800px), (pointer: coarse)").matches;
