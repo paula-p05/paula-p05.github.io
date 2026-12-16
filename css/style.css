@@ -902,3 +902,8 @@ html.intro-logo.intro-logo-in .hero__stage.is-3d .hero__logo--3d { filter: blur(
   .sheet__stage:has(.logo3d) .sheet__cap { display: none; }   /* the button already says what to do; the logo gets the room */
   .logo3d__ui { bottom: 6px; }
 }
+/* phones: the slide label sits in the empty band above the picture, beside the close button, so it never covers the slide */
+@media (max-width: 800px) {
+  .sheet__stage, .sheet.single .sheet__stage { overflow: visible; }
+  .sheet__cap { top: -40px; left: 4px; right: auto; max-width: calc(100% - 70px); background: none; padding: 6px 0; font-size: 11px; }
+}
