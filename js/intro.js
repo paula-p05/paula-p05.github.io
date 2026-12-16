@@ -214,18 +214,18 @@
           rg.setStart(t, i); rg.setEnd(t, i + 1); const r = rg.getBoundingClientRect(); if (r.width) mg.fillText(ch, r.left + r.width / 2, r.top + r.height / 2); }
         n.remove(); }
       const md = mg.getImageData(0, 0, W, H).data, goals = [];
-      for (let y = STEP / 2; y < H; y += STEP) for (let x = STEP / 2; x < W; x += STEP) { const i = ((y | 0) * W + (x | 0)) * 4 + 3; if (md[i] > 110) goals.push({ x, y, name: hero && y > (logoBox ? logoBox.bottom - 4 : 0) }); }
+      for (let y = STEP / 2; y < H; y += STEP) for (let x = STEP / 2; x < W; x += STEP) { const i = ((y | 0) * W + (x | 0)) * 4 + 3; if (md[i] > 110) { const nm = hero && y > (logoBox ? logoBox.bottom - 4 : 0); goals.push({ x, y, name: nm, c: nm ? 18 : Math.round(85 + (md[i - 3] + md[i - 2] + md[i - 1]) / 3 * .55) }); } }   // logo pixels take the logo's own shading
       if (!goals.length) return 0;
       // 3. pair them up left-to-right, so the pixels flow across rather than criss-crossing
       parts.sort((a, b) => a.x0 - b.x0 + (a.y0 - b.y0) * .15); goals.sort((a, b) => a.x - b.x + (a.y - b.y) * .15);
       // every pixel gets a goal and every goal gets a pixel, so the letters fill in completely
       const n = parts.length, G = goals.length, M = Math.min(Math.max(n, G), phone ? 7000 : 16000), cx0 = card.left + card.width / 2, all = [];
       for (let i = 0; i < M; i++) { const p = parts[Math.floor(i * n / M)], q = goals[Math.floor(i * G / M)];
-        all.push({ x0: p.x0, y0: p.y0, c: p.c, x1: q.x, y1: q.y, c1: q.name ? 18 : 70, delay: Math.random() * 140 + Math.abs(p.x0 - cx0) / card.width * 80, bend: (Math.random() - .5) * 70 }); }
+        all.push({ x0: p.x0, y0: p.y0, c: p.c, x1: q.x, y1: q.y, c1: q.c, delay: Math.random() * 140 + Math.abs(p.x0 - cx0) / card.width * 80, bend: (Math.random() - .5) * 70 }); }
       // 4. fly
       const cv = document.createElement("canvas"), g = cv.getContext("2d"), dpr = Math.min(2, devicePixelRatio || 1);
       cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0); cv.className = "intro__shatter"; el.append(cv);
-      const FLY = 1000, sz = STEP * 1.05, t0 = performance.now(), BLEND = FLY + 230;
+      const FLY = 1000, sz = STEP * 1.05, t0 = performance.now(), BLEND = FLY - 140;   // the real logo and name start fading in while the last pixels are still arriving
       el.querySelector(".intro__deck").style.visibility = "hidden";
       (function frame(now) {
         const t = now - t0; g.clearRect(0, 0, W, H);
@@ -235,7 +235,7 @@
           const c = Math.round(p.c + (p.c1 - p.c) * e), s = sz * (1 + Math.sin(e * Math.PI) * .35);
           g.fillStyle = `rgb(${c},${c},${c})`; g.fillRect(x - s / 2, y - s / 2, s, s);
         }
-        const f = Math.min(1, Math.max(0, (t - BLEND) / 320)), fade = f * f * (3 - 2 * f); cv.style.opacity = 1 - fade;   // a quick, even crossfade to the real logo and name
+        const f = Math.min(1, Math.max(0, (t - BLEND) / 480)), fade = f * f * (3 - 2 * f); cv.style.opacity = 1 - fade;   // a quick, even crossfade to the real logo and name
         if (fade < 1) requestAnimationFrame(frame); else cv.remove();
       })(t0);
       return BLEND;                                             // the moment the real logo and name start to fade in
