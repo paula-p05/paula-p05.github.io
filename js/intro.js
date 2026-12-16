@@ -101,7 +101,6 @@
     el.className = "intro"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Intro");
     el.innerHTML = `
       <canvas class="intro__fx" aria-hidden="true"></canvas>
-      <div class="intro__cards" aria-hidden="true"></div>
       <button class="intro__deck" type="button" aria-label="Enter the portfolio">
         <span class="intro__card"><span class="intro__art"></span><img src="assets/img/logo-cut.png" alt=""><em class="mono">Portfolio ✦</em></span>
       </button>
@@ -150,33 +149,6 @@
       })(t0);
     }
 
-    /* flying cards: the portfolio's own cards, spiralling out of the centre toward the viewer */
-    const stage = el.querySelector(".intro__cards");
-    // decode the logo before the tap, so nothing stalls while the cards fly
-    { const im = new Image(); im.src = "assets/img/logo-cut.png"; im.decode?.().catch(() => {}); }
-    function launch(i) {
-      const c = document.createElement("span");
-      const face = `<span class="intro__art"></span><img class="logo" src="assets/img/logo-cut.png" alt="">`;   // every card face-down: logo side only
-      c.className = "intro__fly"; c.innerHTML = face; stage.append(c);
-      // cards follow one shared spiral path in two mirrored arms, one right after another, so they read as a flowing ribbon
-      const rnd = (a, b) => a + Math.random() * (b - a);
-      const arm = i % 3, a0 = arm * Math.PI * 2 / 3 + rnd(-.6, .6), life = rnd(1500, 2300), born = performance.now();
-      const R = Math.hypot(innerWidth, innerHeight) * rnd(.45, .75), turns = rnd(2.2, 4.4) * (Math.random() < .2 ? -1 : 1);
-      const wob = rnd(.08, .22), wf = rnd(5, 11), wp = rnd(0, 6.3), tumble = rnd(-260, 260), sc = rnd(.75, 1.35);
-      const pos = u => { const r = R * Math.pow(u, 1.35) * (1 + wob * Math.sin(u * wf + wp)), a = a0 + turns * u + wob * Math.cos(u * wf * .7 + wp); return [Math.cos(a) * r, Math.sin(a) * r * .8]; };
-      (function fly(now) {
-        const u0 = Math.max(0, (now - born) / life); if (u0 >= 1) { c.remove(); return; }
-        const u = u0 * u0 * (2.2 - 1.2 * u0);                     // eases in, then flows out
-        const [x, y] = pos(u), [x2, y2] = pos(Math.min(1, u + .01));
-        const ang = Math.atan2(y2 - y, x2 - x) * 180 / Math.PI + 90; // lie along the path, like cards in a dealt stream
-        const sway = Math.sin(now / 120 + i * 1.7) * 14;
-        c.style.transform = `translate(-50%,-50%) translate(${x}px, ${y}px) rotate(${ang + sway + tumble * u}deg) scale(${(.3 + u * 1.5) * sc})`;
-        c.style.opacity = u0 < .1 ? u0 / .1 : u0 > .9 ? (1 - u0) / .1 : 1;
-        requestAnimationFrame(fly);
-      })(born);
-      buzz(i % 4 === 0 ? 14 : 6);
-    }
-
     /* the name is a copy of the hero name, placed exactly on top of it, so when the intro fades the page's own name is already there */
     function showName() {
       const hero = document.querySelector(".hero__name"); if (!hero) return;
@@ -209,13 +181,11 @@
       // the intro is silent (no sound at all)
       buzz([22, 35, 14, 35, 30]);
       el.classList.add("go"); kTarget = 1;
-      const phone = innerWidth < 800, N = phone ? 18 : 38;       // fewer cards on phones, same rhythm
-      const times = Array.from({ length: N }, (_, n) => 150 + n * (2200 / N) + Math.random() * 60);
-      times.forEach((ms, i) => setTimeout(() => launch(i), ms));
-      setTimeout(() => { el.classList.add("flash"); buzz([60, 40, 110, 50, 35]); showLogo(); }, 2700);
-      setTimeout(() => { kTarget = .25; showName(); buzz([14, 60, 14]); }, 2950);
-      setTimeout(() => el.classList.add("settle"), 3150);          // the light after the flash evens out into one flat tone
-      setTimeout(pixelOut, 4300);                                   // a beat longer, so the logo and name are seen together
+      // short version: the tapped card swoops away into the flash, the logo and name land, then the pixels open the site
+      setTimeout(() => { el.classList.add("flash"); buzz([60, 40, 110, 50, 35]); showLogo(); }, 650);
+      setTimeout(() => { kTarget = .25; showName(); buzz([14, 60, 14]); }, 850);
+      setTimeout(() => el.classList.add("settle"), 1050);          // the light after the flash evens out into one flat tone
+      setTimeout(pixelOut, 2300);                                   // long enough to see the logo and name together
     }
 
     /* seamless entry: the intro breaks into round pixels that shrink away, spreading out from the name, revealing the
