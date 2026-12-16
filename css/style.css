@@ -907,3 +907,32 @@ html.intro-logo.intro-logo-in .hero__stage.is-3d .hero__logo--3d { filter: blur(
   .sheet__stage, .sheet.single .sheet__stage { overflow: visible; }
   .sheet__cap { top: -40px; left: 4px; right: auto; max-width: calc(100% - 70px); background: none; padding: 6px 0; font-size: 11px; }
 }
+/* phones: pictures never shrink below a readable size (the card scrolls instead, e.g. with Read more open);
+   the 3D logo keeps a band under it for its button, so the button never covers the logo's point */
+@media (max-width: 800px) {
+  .sheet__stage, .sheet.single .sheet__stage { min-height: clamp(190px, 34svh, 320px); }
+  .sheet__media, .sheet.single .sheet__media { flex: 1 0 auto; min-height: 0; }
+  .sheet__stage .logo3d { top: 0; bottom: 48px; }
+  .sheet__stage .logo3d__ui { bottom: -42px; }
+}
+@media (max-width: 800px) and (max-height: 760px) {
+  .sheet__title { font-size: 28px; margin: 6px 0 2px; } .sheet__line { font-size: 15px; }
+  .sheet__summary { font-size: 13.5px; line-height: 1.4; padding-top: 8px; }
+  .sheet__thumbs button { width: 36px; height: 36px; }
+  .sheet__foot { margin-top: 10px; }
+}
+@media (max-width: 800px) {
+  /* the picture's own height at full width is enough: no empty band above/below wide slides */
+  .sheet__stage, .sheet.single .sheet__stage { min-height: min(clamp(170px, 34svh, 320px), calc((100vw - 60px) / var(--ar, 1.4))); }
+  .sheet__media, .sheet.single .sheet__media { padding-top: 44px; gap: 6px; }
+}
+@media (max-width: 800px) and (max-height: 760px) {
+  .sheet__info, .sheet.single .sheet__info { padding-top: 8px; }
+  .sheet__info .sheet__meta, .sheet__info > :first-child { margin-bottom: 0; }
+  .sheet__title { font-size: 26px; margin: 4px 0 2px; }
+  .sheet__summary { font-size: 13px; }
+}
+@media (max-width: 800px) and (max-height: 760px) {
+  .sheet__stage, .sheet.single .sheet__stage { min-height: min(clamp(170px, 34svh, 320px), calc((100vw - 84px) / var(--ar, 1.4))); }
+  .sheet__summary { line-height: 1.36; }
+}

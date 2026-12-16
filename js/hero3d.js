@@ -2,7 +2,7 @@
    Used twice: the hero logo and the Get in touch logo. Each GIF stays as a fallback and is hidden only once its 3D
    logo has drawn a first frame. Each one pauses when it is off screen or a project card is open. */
 import * as THREE from "three";
-import { smoothRing, chromeMaterial } from "./logo3d.js?v=20261216g";
+import { smoothRing, chromeMaterial } from "./logo3d.js?v=20261216h";
 
 const gl = document.createElement("canvas").getContext("webgl2");
 const phone = matchMedia("(max-width: 800px), (pointer: coarse)").matches;
@@ -21,7 +21,7 @@ const geometry = fetch("assets/3d/logo.bin").then(r => r.arrayBuffer()).then(buf
 
 function mount(cv, watch, onReady) {
   const renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: !phone, alpha: true, powerPreference: phone ? "default" : "high-performance" });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, phone ? 1.15 : 2)); // phones: fewer pixels, same look
+  renderer.setPixelRatio(Math.min(devicePixelRatio, phone ? 2 : 2)); // phones too: sharp on retina screens
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(30, 1, .1, 100); camera.position.set(0, .05, 4.6);
