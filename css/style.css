@@ -882,3 +882,19 @@ html.intro-logo.intro-logo-in .hero__stage.is-3d .hero__logo--3d { filter: blur(
   .sheet__summary { font-size: 14.5px; padding-top: 10px; }
   .sheet__foot { margin-top: 12px; gap: 10px; }
 }
+/* phones: every open card is the same size. The text keeps its own height and the picture area takes whatever is
+   left, so nothing needs scrolling (only an opened Read more scrolls) and the 3D logo gets a big stage */
+@media (max-width: 800px) {
+  .sheet { display: flex; flex-direction: column; height: calc(100svh - 96px); max-height: none; overflow-y: auto; }
+  .sheet__media, .sheet.single .sheet__media { flex: 1 1 0; min-height: 150px; height: auto; display: flex; flex-direction: column; }
+  .sheet__stage, .sheet.single .sheet__stage { flex: 1 1 0; min-height: 0; aspect-ratio: auto; max-height: none; }
+  .sheet__info, .sheet.single .sheet__info { flex: none; }
+  .sheet.textonly .sheet__info { flex: 1 0 auto; justify-content: center; }
+}
+/* phones: Personal logo — the 3D logo gets the whole picture area; the hint and the button are small and out of its way */
+@media (max-width: 800px) {
+  .sheet__stage .logo3d { top: 0; }
+  .sheet__stage:has(.logo3d) .sheet__cap { font-size: 9px; letter-spacing: .08em; padding: 4px 8px; }
+  .logo3d__ui { bottom: 10px; }
+  .logo3d__ui .pill { font-size: 12px; padding: 7px 14px; min-height: 0; white-space: nowrap; }
+}
