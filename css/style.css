@@ -898,3 +898,7 @@ html.intro-logo.intro-logo-in .hero__stage.is-3d .hero__logo--3d { filter: blur(
   .logo3d__ui { bottom: 10px; }
   .logo3d__ui .pill { font-size: 12px; padding: 7px 14px; min-height: 0; white-space: nowrap; }
 }
+@media (max-width: 800px) {
+  .sheet__stage:has(.logo3d) .sheet__cap { display: none; }   /* the button already says what to do; the logo gets the room */
+  .logo3d__ui { bottom: 6px; }
+}

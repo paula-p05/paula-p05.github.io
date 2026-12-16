@@ -191,7 +191,7 @@ function resize() {
   renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
   // pull the camera back until the whole logo fits, whichever way it is turned
   const vf = THREE.MathUtils.degToRad(camera.fov / 2), hf = Math.atan(Math.tan(vf) * camera.aspect);
-  camera.position.setLength(1.12 / Math.sin(Math.min(vf, hf)) * 1.1); controls.update();
+  camera.position.setLength(1.12 / Math.sin(Math.min(vf, hf)) * (innerWidth <= 800 ? .86 : 1.1)); controls.update();   // phones: closer, so the logo fills its small stage
 }
 const ro = new ResizeObserver(resize);
 
