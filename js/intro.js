@@ -4,8 +4,9 @@
    Haptics: light taps on Android (iOS Safari has no vibration API). Shown once per visit. */
 (() => {
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const seen = sessionStorage.getItem("introSeen");
-  window.__introPending = !(seen || reduce);
+  const force = /[?&]intro\b/.test(location.search);           // ?intro always plays it (to show or check it)
+  const seen = !force && sessionStorage.getItem("introSeen");
+  window.__introPending = force || !(seen || reduce);
 
   /* ---------------- sound (shared with the sound toggle) ---------------- */
   const Sound = window.Sound = (() => {
