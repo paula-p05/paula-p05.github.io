@@ -179,7 +179,7 @@
     const foil = new Image(); foil.src = "assets/img/foil-card.jpg";
     const mark = new Image(); mark.src = "assets/img/logo-cut.png";
     function shatter() {
-      const W = innerWidth, H = innerHeight, phone = W < 800, STEP = phone ? 4 : 5;
+      const W = innerWidth, H = innerHeight, phone = W < 800, STEP = phone ? 2.5 : 3;   // fine pixels, so the shapes read solid
       const card = el.querySelector(".intro__card").getBoundingClientRect();
       // 1. the card as an image: white border, foil art, logo in the middle
       const src = document.createElement("canvas"), sg = src.getContext("2d");
@@ -204,7 +204,7 @@
         mg.drawImage(mark, logoBox.left + (logoBox.width - lw) / 2, logoBox.top + (logoBox.height - lh) / 2, lw, lh); }
       if (hero) { const cs = getComputedStyle(hero); mg.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; mg.textAlign = "center"; mg.textBaseline = "middle"; mg.fillStyle = "#000";
         // measure the letters on a still copy (the page's own letters are mid-animation, shifted down), placed exactly over the name
-        const hr = hero.getBoundingClientRect(), n = hero.cloneNode(true); n.removeAttribute("data-split"); n.querySelector(".hero__dots")?.remove();
+        const hr = hero.getBoundingClientRect(), n = hero.cloneNode(true); n.removeAttribute("data-split"); n.className = "intro__hand";   // same styles as the real name that fades in n.querySelector(".hero__dots")?.remove();
         for (const k of ["fontFamily", "fontWeight", "fontSize", "letterSpacing", "lineHeight", "whiteSpace", "textAlign", "textTransform"]) n.style[k] = cs[k];
         Object.assign(n.style, { position: "fixed", left: hr.left + "px", top: hr.top + "px", width: hr.width + "px", margin: 0, visibility: "hidden", transform: "none" });
         n.querySelectorAll("*").forEach(c => { c.style.transform = "none"; c.style.translate = "none"; });
@@ -218,30 +218,27 @@
       if (!goals.length) return 0;
       // 3. pair them up left-to-right, so the pixels flow across rather than criss-crossing
       parts.sort((a, b) => a.x0 - b.x0 + (a.y0 - b.y0) * .15); goals.sort((a, b) => a.x - b.x + (a.y - b.y) * .15);
-      const n = parts.length;
-      parts.forEach((p, i) => { const q = goals[Math.floor(i * goals.length / n)]; p.x1 = q.x; p.y1 = q.y; p.c1 = q.name ? 18 : 70;
-        p.delay = Math.random() * 260 + (Math.abs(p.x0 - (card.left + card.width / 2)) / card.width) * 120; p.bend = (Math.random() - .5) * 90; });
-      // goals with no pixel yet get one too, so the shapes read as whole letters
-      for (let j = 0; j < goals.length; j++) if (j % Math.max(1, Math.round(goals.length / Math.max(1, goals.length - n))) === 0 && goals.length > n) {
-        const q = goals[j], p = parts[Math.floor(Math.random() * n)];
-        parts.push({ x0: p.x0, y0: p.y0, c: p.c, x1: q.x, y1: q.y, c1: q.name ? 18 : 70, delay: p.delay + 60, bend: p.bend }); }
+      // every pixel gets a goal and every goal gets a pixel, so the letters fill in completely
+      const n = parts.length, G = goals.length, M = Math.min(Math.max(n, G), phone ? 7000 : 16000), cx0 = card.left + card.width / 2, all = [];
+      for (let i = 0; i < M; i++) { const p = parts[Math.floor(i * n / M)], q = goals[Math.floor(i * G / M)];
+        all.push({ x0: p.x0, y0: p.y0, c: p.c, x1: q.x, y1: q.y, c1: q.name ? 18 : 70, delay: Math.random() * 140 + Math.abs(p.x0 - cx0) / card.width * 80, bend: (Math.random() - .5) * 70 }); }
       // 4. fly
       const cv = document.createElement("canvas"), g = cv.getContext("2d"), dpr = Math.min(2, devicePixelRatio || 1);
       cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0); cv.className = "intro__shatter"; el.append(cv);
-      const FLY = 1050, sz = STEP * .86, t0 = performance.now();
+      const FLY = 1000, sz = STEP * 1.05, t0 = performance.now(), BLEND = FLY + 230;
       el.querySelector(".intro__deck").style.visibility = "hidden";
       (function frame(now) {
         const t = now - t0; g.clearRect(0, 0, W, H);
-        for (const p of parts) {
+        for (const p of all) {
           const u = Math.min(1, Math.max(0, (t - p.delay) / FLY)), e = u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
           const x = p.x0 + (p.x1 - p.x0) * e + Math.sin(e * Math.PI) * p.bend, y = p.y0 + (p.y1 - p.y0) * e;
-          const c = Math.round(p.c + (p.c1 - p.c) * e), s = sz * (1 + Math.sin(e * Math.PI) * .6);
+          const c = Math.round(p.c + (p.c1 - p.c) * e), s = sz * (1 + Math.sin(e * Math.PI) * .35);
           g.fillStyle = `rgb(${c},${c},${c})`; g.fillRect(x - s / 2, y - s / 2, s, s);
         }
-        const fade = Math.max(0, (t - FLY - 380) / 450); cv.style.opacity = 1 - fade;   // the real logo and name take over underneath
+        const f = Math.min(1, Math.max(0, (t - BLEND) / 320)), fade = f * f * (3 - 2 * f); cv.style.opacity = 1 - fade;   // a quick, even crossfade to the real logo and name
         if (fade < 1) requestAnimationFrame(frame); else cv.remove();
       })(t0);
-      return FLY + 300;                                         // when the pixels have landed
+      return BLEND;                                             // the moment the real logo and name start to fade in
     }
 
     let started = false;
@@ -250,14 +247,14 @@
       scrollTo(0, 0);
       // the intro is silent (no sound at all)
       buzz([22, 35, 14, 35, 30]);
-      el.classList.add("go", "shatter"); kTarget = .25;
+      el.classList.add("go", "shatter"); document.documentElement.classList.add("intro-shatter"); kTarget = .25;
       setTimeout(() => el.classList.add("flash"), 60);              // the room lightens as the card breaks apart
       let land = 0; try { land = shatter(); } catch (e) {}
       if (!land) { el.querySelector(".intro__deck").style.visibility = ""; el.classList.remove("shatter"); land = 650; }   // fallback: the card simply zooms away
-      setTimeout(() => { showLogo(); buzz([60, 40, 110, 50, 35]); }, land - 250);
-      setTimeout(() => { showName(); buzz([14, 60, 14]); }, land - 150);
+      setTimeout(() => { showLogo(); buzz([60, 40, 110, 50, 35]); }, land);
+      setTimeout(() => { showName(); buzz([14, 60, 14]); }, land);
       setTimeout(() => el.classList.add("settle"), land);          // the light evens out into one flat tone
-      setTimeout(pixelOut, land + 1300);                            // long enough to see the logo and name together
+      setTimeout(pixelOut, land + 1100);                            // long enough to see the logo and name together
     }
 
     /* seamless entry: the intro breaks into round pixels that shrink away, spreading out from the name, revealing the
@@ -298,7 +295,7 @@
         if (p < 1) return requestAnimationFrame(step);
         cv.remove(); hand?.remove(); logo?.remove();
         document.documentElement.classList.remove("intro-logo", "intro-logo-in"); // the logo was the page's own all along
-        setTimeout(() => document.documentElement.classList.remove("handoff"), 400);
+        setTimeout(() => document.documentElement.classList.remove("handoff", "intro-shatter"), 400);
       })(t0);
     }
     const deck = el.querySelector(".intro__deck");
