@@ -159,7 +159,7 @@
             <div class="card__holo"></div><div class="card__glare"></div>
           </div>
           <div class="card__face card__front">
-            <div class="card__img">${p.brief ? `<span class="card__brief mono">Uni brief</span>` : ""}${p.year ? `<span class="card__no mono">${p.year}</span>` : ""}${p.thumb ? `<img src="${(!fine && /\.gif$/.test(p.thumb) && p.media?.find(m => m.thumbImg) ? p.media.find(m => m.thumbImg).thumbImg : p.thumb).replace(/^assets\/img\/(?!.*\.gif$)/, "assets/img/thumbs/")}" decoding="async" alt="" loading="lazy">` : `<span class="card__type">${p.title.replace(/([a-z])([A-Z])/g, "$1<br>$2")}</span>`}</div>
+            <div class="card__img">${p.brief ? `<span class="card__brief mono">Uni brief</span>` : ""}${p.year ? `<span class="card__no mono">${p.year}</span>` : ""}${p.thumb ? `<img src="${p.thumb.replace(/^assets\/img\/(?!.*\.gif$)/, "assets/img/thumbs/")}" decoding="async" alt="" loading="lazy">` : `<span class="card__type">${p.title.replace(/([a-z])([A-Z])/g, "$1<br>$2")}</span>`}</div>
             <div class="card__title"><h3>${p.title}</h3><p>${p.line}</p></div>
             <div class="card__bar"><span>${p.tag}</span><span class="orb"></span></div>
             <div class="card__holo"></div><div class="card__glare"></div>

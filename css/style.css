@@ -862,3 +862,23 @@ html.intro-logo.intro-logo-in .hero__stage.is-3d .hero__logo--3d { filter: blur(
   .work:has(.cards--stack) .work__sparkles, .work:has(.cards--stack) .rail-nav { display: none !important; }
 }
 .pile-count:empty { display: none; }
+/* phones: the open card fits its content — the picture box takes the picture's own shape (sheet.js sets --ar),
+   the text is tighter and the buttons sit at the end instead of being cut off */
+@media (max-width: 800px) {
+  .sheet { height: auto; max-height: calc(100svh - 96px); }
+  .sheet__media, .sheet.single .sheet__media { height: auto; padding-top: 46px; gap: 8px; }
+  .sheet__stage, .sheet.single .sheet__stage { flex: none; aspect-ratio: var(--ar, 1.4); max-height: 42svh; }
+  .sheet__thumbs button { width: 42px; height: 42px; }
+  .sheet__info, .sheet.single .sheet__info { min-height: 0; padding: 12px 8px 8px; }
+  .sheet__title { font-size: 36px; margin: 10px 0 6px; }
+  .sheet__line { font-size: 18px; }
+  .sheet__summary { font-size: 15px; line-height: 1.45; margin-top: 0; padding-top: 12px; }
+  .sheet__foot { position: static; margin: 16px 0 0; padding: 0; background: none; }
+}
+@media (max-width: 800px) {
+  .sheet__stage, .sheet.single .sheet__stage { max-height: 34svh; }
+  .sheet__title { font-size: 32px; margin: 8px 0 4px; }
+  .sheet__line { font-size: 17px; }
+  .sheet__summary { font-size: 14.5px; padding-top: 10px; }
+  .sheet__foot { margin-top: 12px; gap: 10px; }
+}

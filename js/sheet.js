@@ -16,16 +16,21 @@
     logo3d?.unmount();
     stage.className = "sheet__stage" + (m.poster ? " steel" : "");
     stage.innerHTML = `<span class="sheet__cap mono">${m.cap}</span>`;
+    // phones size the picture box to the picture's own shape (clamped), so wide pictures leave no empty band
+    const fitTo = im => { const set = () => im.naturalWidth && stage.style.setProperty("--ar", Math.max(.8, Math.min(1.9, im.naturalWidth / im.naturalHeight)).toFixed(3)); if (im.naturalWidth) set(); else im.addEventListener("load", set, { once: true }); };
+    stage.style.setProperty("--ar", m.logo3d ? "1" : m.poster ? ".75" : "1.4");
     if (m.strike) {
       // the real poster, with the "Step 2 : Treat." row redrawn live so the strike-through can be animated
       stage.insertAdjacentHTML("beforeend", `<div class="ppx" title="Click to replay"><img src="${m.img}" alt="${m.cap}"><div class="ppx__cover"></div>
         <div class="ppx__row"><span class="ppx__s">Step<span class="ppx__n">2</span></span><span class="ppx__c">:</span><span class="ppx__w">Treat.</span></div>
         <svg class="ppx__line" viewBox="0 0 685 45" aria-hidden="true"><path d="M3 27 C 90 22, 170 25, 250 20 S 420 16, 520 15 S 640 11, 682 13"/></svg></div>`);
+      fitTo(stage.querySelector(".ppx img"));
       const box = stage.querySelector(".ppx"), play = () => { box.classList.remove("go"); void box.offsetWidth; box.classList.add("go"); };
       setTimeout(play, sheet.classList.contains("ready") ? 250 : 900);
       box.addEventListener("click", play);
     } else if (m.img) {
       const img = new Image(); img.src = m.img; img.alt = m.cap; stage.appendChild(img);
+      fitTo(img);
       img.addEventListener("click", () => stage.classList.toggle("zoom"));
     } else if (m.poster) stage.insertAdjacentHTML("beforeend", posterHTML);
     else if (m.logo3d) {
